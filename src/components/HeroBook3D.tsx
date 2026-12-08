@@ -144,7 +144,6 @@ export function HeroBook3D({ books }: HeroBook3DProps) {
 
   const pivotRef = useRef<HTMLDivElement | null>(null)
   const frontSheenRef = useRef<HTMLDivElement | null>(null)
-  const backSheenRef = useRef<HTMLDivElement | null>(null)
   const shadowRef = useRef<HTMLDivElement | null>(null)
 
   // 3D rotation state stored in refs for zero-re-render 60fps animation
@@ -189,13 +188,6 @@ export function HeroBook3D({ books }: HeroBook3DProps) {
         const intensity = 0.09 + Math.max(0, cosY) * 0.14
         const secondary = shift + 22
         frontSheenRef.current.style.background = `linear-gradient(118deg, transparent ${(shift - 30).toFixed(1)}%, rgba(255,255,255,${(intensity * 0.25).toFixed(2)}) ${(shift - 12).toFixed(1)}%, rgba(255,255,255,${intensity.toFixed(2)}) ${shift.toFixed(1)}%, rgba(255,255,255,${(intensity * 0.72).toFixed(2)}) ${(shift + 5).toFixed(1)}%, rgba(255,255,255,${(intensity * 0.12).toFixed(2)}) ${(shift + 13).toFixed(1)}%, rgba(255,255,255,${(intensity * 0.28).toFixed(2)}) ${secondary.toFixed(1)}%, transparent ${(secondary + 14).toFixed(1)}%)`
-      }
-
-      // Matching subtle satin reflection sweep across back cover
-      if (backSheenRef.current) {
-        const shift = 48 - sinY * 66
-        const intensity = 0.08 + Math.max(0, -cosY) * 0.13
-        backSheenRef.current.style.background = `linear-gradient(118deg, transparent ${(shift - 28).toFixed(1)}%, rgba(255,255,255,${(intensity * 0.25).toFixed(2)}) ${(shift - 10).toFixed(1)}%, rgba(255,255,255,${intensity.toFixed(2)}) ${shift.toFixed(1)}%, rgba(255,255,255,${(intensity * 0.18).toFixed(2)}) ${(shift + 12).toFixed(1)}%, transparent ${(shift + 28).toFixed(1)}%)`
       }
 
       if (shadowRef.current) {
@@ -353,60 +345,27 @@ export function HeroBook3D({ books }: HeroBook3DProps) {
               }}
             />
 
-            {/* 2. BACK COVER (outer — matching glossy finish) */}
+            {/* 2. BACK COVER (outer — clean matte finish, no sheen) */}
             <div
-              className="hero-book-face inset-0 flex flex-col justify-between overflow-hidden rounded-l-[12px] rounded-r-[3px] p-6 text-white shadow-2xl"
+              className="hero-book-face inset-0 flex flex-col justify-end overflow-hidden rounded-l-[12px] rounded-r-[3px] p-6 text-white shadow-2xl"
               style={{
                 transform: 'rotateY(180deg) translateZ(calc(var(--book-d) / 2))',
-                background: `linear-gradient(155deg, ${theme.spineColor} 0%, ${theme.backColor} 100%)`,
+                backgroundColor: theme.backColor,
               }}
             >
               {/* Mirror spine groove on local right edge */}
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-3.5 bg-gradient-to-l from-black/32 via-black/8 to-transparent" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-3.5 bg-gradient-to-l from-black/30 via-black/8 to-transparent" />
               <div className="pointer-events-none absolute inset-y-0 right-[10px] w-[1px] bg-black/22" />
-              <div className="pointer-events-none absolute inset-y-0 right-[11px] w-[1px] bg-white/20" />
-
-              {/* Soft satin corner catchlight & dynamic sheen */}
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 30%, transparent 56%)',
-                }}
-              />
-              <div
-                ref={backSheenRef}
-                className="pointer-events-none absolute inset-0 mix-blend-screen"
-              />
-              <div className="pointer-events-none absolute inset-0 rounded-l-[12px] rounded-r-[3px] ring-1 ring-inset ring-white/18" />
 
               <div className="relative z-10 pr-2">
-                <span
-                  className="inline-block rounded-sm px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-white/12"
-                  style={{ color: theme.accentColor }}
-                >
-                  {activeBook.category}
-                </span>
-                <h3 className="mt-3 font-display text-base sm:text-lg font-bold leading-snug text-white line-clamp-2">
-                  {activeBook.title}
-                </h3>
-                <p className="mt-1 text-xs text-white/75">{activeBook.author}</p>
-                <p className="mt-4 text-xs leading-relaxed text-white/80 line-clamp-5">
+                <p className="text-[9.5px] leading-relaxed text-justify text-white/75">
                   {activeBook.description ||
                     'Koleksi buku bacaan bermutu yang tersedia untuk dipinjam di Perpustakaan Desa Nomporejo.'}
                 </p>
-              </div>
 
-              <div className="relative z-10 flex items-end justify-between gap-2 border-t border-white/15 pt-3.5 pr-2">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-white/60">
-                    Nomporejo Moco
-                  </p>
-                  <p className="font-mono text-[10px] text-white/85">{activeBook.inventory_no}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-[10px] font-medium text-white/65">{activeBook.shelf_code}</p>
-                  <p className="font-mono text-[10px] text-white/80">{activeBook.published_year}</p>
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/15 pt-2.5 font-mono text-[9.5px] tracking-wide text-white/60">
+                  <span>{activeBook.inventory_no}</span>
+                  <span>{activeBook.published_year}</span>
                 </div>
               </div>
             </div>

@@ -225,7 +225,7 @@ export function PublicCatalogPage() {
       </header>
 
       {/* Editorial Hero */}
-      <section className="relative flex min-h-[82svh] lg:min-h-[86vh] flex-col overflow-hidden bg-[#001743] text-white">
+      <section className="relative flex min-h-[64svh] lg:min-h-[66vh] flex-col overflow-hidden bg-[#001743] text-white">
         {/* Subtle library pattern lines */}
         <div
           className="pointer-events-none absolute inset-0 opacity-15"
@@ -234,7 +234,7 @@ export function PublicCatalogPage() {
               'radial-gradient(circle at 15% 25%, #0077D7 0%, transparent 45%), radial-gradient(circle at 85% 70%, #D97706 0%, transparent 40%)',
           }}
         />
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-9 lg:px-8 lg:py-8">
           <div className="my-auto grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Left Column: Headline & Pill Search */}
             <div className="lg:col-span-7">
@@ -277,6 +277,22 @@ export function PublicCatalogPage() {
                   Cari
                 </button>
               </form>
+
+              {/* Inline Stats Summary */}
+              <p className="mt-4 pl-1 text-xs sm:text-sm text-blue-100/75">
+                <span className="font-semibold text-white">
+                  {(stats?.totalBooks ?? 1000).toLocaleString('id-ID')}
+                </span>{' '}
+                koleksi buku,{' '}
+                <span className="font-semibold text-white">
+                  {(stats?.availableBooks ?? 990).toLocaleString('id-ID')}
+                </span>{' '}
+                buku tersedia,{' '}
+                <span className="font-semibold text-white">
+                  {stats?.categories.length ?? 7}
+                </span>{' '}
+                kategori bacaan
+              </p>
             </div>
 
             {/* Right Column: Interactive 3D Rotatable Book */}
@@ -284,44 +300,12 @@ export function PublicCatalogPage() {
               <HeroBook3D books={heroBooks} />
             </div>
           </div>
-
-          {/* Live Stats Strip */}
-          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 border-t border-white/15 pt-6">
-            <div className="rounded-2xl bg-white/8 px-4 py-3.5 ring-1 ring-white/10">
-              <p className="text-xs font-medium text-blue-200/80">Total Koleksi</p>
-              <p className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                {(stats?.totalBooks ?? 1000).toLocaleString('id-ID')}
-              </p>
-              <p className="text-[11px] text-sky-300 mt-0.5">Judul Buku Asli</p>
-            </div>
-            <div className="rounded-2xl bg-white/8 px-4 py-3.5 ring-1 ring-white/10">
-              <p className="text-xs font-medium text-blue-200/80">Tersedia di Rak</p>
-              <p className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-300">
-                {(stats?.availableBooks ?? 990).toLocaleString('id-ID')}
-              </p>
-              <p className="text-[11px] text-blue-200/70 mt-0.5">Siap Dipinjam Warga</p>
-            </div>
-            <div className="rounded-2xl bg-white/8 px-4 py-3.5 ring-1 ring-white/10">
-              <p className="text-xs font-medium text-blue-200/80">Kategori Bacaan</p>
-              <p className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                {stats?.categories.length ?? 7}
-              </p>
-              <p className="text-[11px] text-blue-200/70 mt-0.5">Fabel, Sains, Budaya</p>
-            </div>
-            <div className="rounded-2xl bg-white/8 px-4 py-3.5 ring-1 ring-white/10">
-              <p className="text-xs font-medium text-blue-200/80">Lokasi Rak</p>
-              <p className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-300">
-                {stats?.shelves.length ?? 3} Rak
-              </p>
-              <p className="text-[11px] text-blue-200/70 mt-0.5">Kardus 1–7 Perpusnas</p>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* Featured Books Section — 10 Books Button-Controlled Slider (No Overflow Clipping) */}
       {!hasActiveFilter && featuredShowcase.length > 0 && (
-        <section id="unggulan" className="mx-auto w-full max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+        <section id="unggulan" className="mx-auto w-full max-w-7xl px-4 pt-9 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
@@ -391,11 +375,11 @@ export function PublicCatalogPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+            <div className="inline-flex rounded-md border border-slate-200 bg-white p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
                   viewMode === 'grid'
                     ? 'bg-[#001743] text-white'
                     : 'text-slate-600 hover:text-slate-900'
@@ -407,7 +391,7 @@ export function PublicCatalogPage() {
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
                   viewMode === 'list'
                     ? 'bg-[#001743] text-white'
                     : 'text-slate-600 hover:text-slate-900'
@@ -420,7 +404,7 @@ export function PublicCatalogPage() {
           </div>
         </div>
 
-        {/* Category Filter Pills — Always 1 Single Row */}
+        {/* Category Filter Tabs — Always 1 Single Row */}
         <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 mb-4">
           <button
             type="button"
@@ -428,7 +412,7 @@ export function PublicCatalogPage() {
               setCategory('all')
               setPage(1)
             }}
-            className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
               category === 'all'
                 ? 'bg-[#001743] text-white shadow-xs'
                 : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
@@ -446,7 +430,7 @@ export function PublicCatalogPage() {
                   setCategory(cat)
                   setPage(1)
                 }}
-                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
                   category === cat
                     ? 'bg-[#001743] text-white shadow-xs'
                     : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
@@ -459,7 +443,7 @@ export function PublicCatalogPage() {
         </div>
 
         {/* Filter Toolbar */}
-        <div className="mb-6 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-slate-200/80">
+        <div className="mb-6 rounded-lg bg-white p-4 shadow-xs ring-1 ring-slate-200/80">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
             <div className="relative lg:col-span-5">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -468,7 +452,7 @@ export function PublicCatalogPage() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Filter judul, penulis, atau No. Inventaris..."
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-8 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 pl-10 pr-8 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
               />
               {searchInput && (
                 <button
@@ -489,7 +473,7 @@ export function PublicCatalogPage() {
                   setPage(1)
                 }}
                 aria-label="Filter rak"
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
+                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
               >
                 <option value="all">Semua Rak</option>
                 {SHELF_OPTIONS.map((s) => (
@@ -508,7 +492,7 @@ export function PublicCatalogPage() {
                   setPage(1)
                 }}
                 aria-label="Filter status ketersediaan"
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
+                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
               >
                 <option value="all">Semua Status</option>
                 <option value="available">Tersedia</option>
@@ -524,7 +508,7 @@ export function PublicCatalogPage() {
                   setPage(1)
                 }}
                 aria-label="Urutkan buku"
-                className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
+                className="h-10 flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
               >
                 <option value="id_asc">Urut: No. Inventaris</option>
                 <option value="title_asc">Urut: Judul A – Z</option>
@@ -536,7 +520,7 @@ export function PublicCatalogPage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+                  className="inline-flex h-10 items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
                   title="Reset semua filter"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -678,22 +662,34 @@ export function PublicCatalogPage() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
-                Program Literasi Desa &amp; KKN
+                Latar Belakang &amp; Pengembangan
               </p>
               <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#001743]">
-                Tentang Perpustakaan Desa Nomporejo
+                Tentang Nomporejo Moco
               </h2>
-              <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-600">
-                <strong>Nomporejo Moco</strong> awalnya dibangun sebagai bagian dari program Kuliah
-                Kerja Nyata (KKN) untuk mendigitalisasi inventaris{' '}
-                <strong>1.000 buku Bahan Bacaan Bermutu bantuan Perpustakaan Nasional RI Tahun 2024</strong>.
-                Kini sistem ini dikembangkan menjadi platform katalog publik &amp; manajemen
-                sirkulasi modern agar warga desa, pelajar, dan pengurus perpustakaan dapat mencari
-                serta mengelola koleksi buku secara mudah.
-              </p>
+              <div className="mt-3.5 space-y-3 text-sm sm:text-base leading-relaxed text-slate-600 text-justify">
+                <p>
+                  Gagasan <strong>Nomporejo Moco</strong> berangkat dari permasalahan nyata yang
+                  ditemukan saat KKN di Desa Nomporejo. Desa ini sebenarnya telah memiliki
+                  perpustakaan dengan ribuan koleksi buku, namun sebagian koleksi belum
+                  terdokumentasi dengan rapi dan belum tersedia sistem peminjaman. Akibatnya,
+                  perpustakaan belum dapat beroperasi secara optimal dan koleksi yang ada sulit
+                  dikelola. Dari permasalahan tersebut, sistem berbasis web ini dibuat untuk
+                  membantu mengorganisasi koleksi serta menjadi fondasi perpustakaan desa yang
+                  lebih fungsional.
+                </p>
+                <p>
+                  Website ini merupakan hasil pengembangan ulang dari
+                  proyek awal KKN tersebut dengan peningkatan menyeluruh pada sisi tampilan,
+                  pengalaman pengguna, dan arsitektur sistem, mulai dari katalog publik interaktif
+                  berisi 1.000 data koleksi asli bantuan Perpusnas RI, pencarian dan filter cepat,
+                  sistem sirkulasi peminjaman warga, panel analitik pustakawan, hingga dukungan
+                  integrasi database.
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl bg-[#F8F7F4] p-6 ring-1 ring-slate-200/80 space-y-4">
+            <div className="rounded-lg bg-[#F8F7F4] p-6 ring-1 ring-slate-200/80 space-y-4 self-start">
               <h3 className="text-sm font-bold text-[#001743]">Informasi Layanan</h3>
               <div className="flex items-start gap-3 text-sm text-slate-600">
                 <MapPin className="h-4 w-4 text-[#0077D7] shrink-0 mt-0.5" />
@@ -726,12 +722,9 @@ export function PublicCatalogPage() {
               className="h-6 w-6 rounded bg-white p-0.5 object-contain"
             />
             <span className="font-semibold text-white">Nomporejo Moco</span>
-            <span className="text-blue-300/60">•</span>
+            <span className="text-blue-300/60">|</span>
             <span>Perpustakaan Desa Nomporejo</span>
           </div>
-          <p className="text-blue-200/70">
-            Dibangun dengan React, Tailwind CSS &amp; Supabase PostgreSQL
-          </p>
         </div>
       </footer>
     </div>
