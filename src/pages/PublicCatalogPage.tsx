@@ -12,12 +12,12 @@ import {
   MapPin,
   Search,
   ShieldCheck,
-  Sparkles,
   X,
 } from 'lucide-react'
 import { BookCover } from '../components/BookCover'
+import { HeroBook3D } from '../components/HeroBook3D'
 import { Pagination } from '../components/Pagination'
-import { BookStatusBadge, DataSourceBadge } from '../components/StatusBadge'
+import { BookStatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
 import {
   getBooks,
@@ -34,8 +34,6 @@ import {
   type LibrarySettings,
   type LibraryStats,
 } from '../types/library'
-
-const QUICK_KEYWORDS = ['Beru', 'Kucing', 'Hutan', 'Batik', 'Kelinci', 'Laut', 'Ajaib']
 
 export function PublicCatalogPage() {
   const { admin } = useAuth()
@@ -125,13 +123,6 @@ export function PublicCatalogPage() {
     catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const handleQuickKeyword = (kw: string) => {
-    setSearchInput(kw)
-    setDebouncedSearch(kw)
-    setPage(1)
-    scrollToCatalog()
-  }
-
   const categoryCountMap = new Map(stats?.categories.map((c) => [c.name, c.count]) || [])
 
   return (
@@ -157,20 +148,17 @@ export function PublicCatalogPage() {
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
             <a href="#unggulan" className="hover:text-[#001743] transition-colors">
-              Koleksi Unggulan
+              Unggulan
             </a>
             <a href="#katalog" className="hover:text-[#001743] transition-colors">
-              Katalog Lengkap
+              Katalog
             </a>
             <a href="#tentang" className="hover:text-[#001743] transition-colors">
-              Info Layanan
+              Tentang
             </a>
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <div className="hidden sm:block">
-              <DataSourceBadge compact />
-            </div>
             {admin ? (
               <Link
                 to="/admin"
@@ -193,7 +181,7 @@ export function PublicCatalogPage() {
       </header>
 
       {/* Editorial Hero */}
-      <section className="relative overflow-hidden bg-[#001743] text-white">
+      <section className="relative flex min-h-[82svh] lg:min-h-[86vh] flex-col overflow-hidden bg-[#001743] text-white">
         {/* Subtle library pattern lines */}
         <div
           className="pointer-events-none absolute inset-0 opacity-15"
@@ -202,78 +190,59 @@ export function PublicCatalogPage() {
               'radial-gradient(circle at 15% 25%, #0077D7 0%, transparent 45%), radial-gradient(circle at 85% 70%, #D97706 0%, transparent 40%)',
           }}
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-sky-200 ring-1 ring-white/15 backdrop-blur-xs">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              Bantuan Bahan Bacaan Bermutu Perpustakaan Nasional RI 2024
-            </div>
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+          <div className="my-auto grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+            {/* Left Column: Headline & Pill Search */}
+            <div className="lg:col-span-7">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.35rem] leading-[1.18]">
+                <span className="block">Jendela Literasi</span>
+                <span className="block">&amp; Katalog Digital</span>
+                <span className="block text-sky-300">Desa Nomporejo</span>
+              </h1>
 
-            <h1 className="mt-5 font-serif text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[3.4rem] leading-[1.12]">
-              Jendela Literasi &amp; Katalog Digital{' '}
-              <span className="text-sky-300">Desa Nomporejo</span>
-            </h1>
-
-            <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-blue-100/85">
-              {settings?.announcement ||
-                'Telusuri 1.000 koleksi buku cerita anak, fabel, sains, hingga kisah Nusantara yang tersedia di Balai Desa Nomporejo secara cepat dan transparan.'}
-            </p>
-
-            {/* Hero Search Bar */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                scrollToCatalog()
-              }}
-              className="mt-8 flex flex-col sm:flex-row gap-2.5 max-w-2xl"
-            >
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+              {/* Hero Search Bar */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  scrollToCatalog()
+                }}
+                className="mt-7 flex max-w-lg items-center gap-1.5 rounded-full bg-white p-1 pl-3.5 shadow-md ring-1 ring-white/15 focus-within:ring-2 focus-within:ring-sky-400"
+              >
+                <Search className="h-4 w-4 shrink-0 text-slate-400" />
                 <input
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Cari judul buku, nomor inventaris, atau topik..."
-                  className="h-13 w-full rounded-xl bg-white pl-12 pr-10 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 shadow-lg focus:outline-none focus:ring-2 focus:ring-sky-400"
+                  className="h-8.5 min-w-0 flex-1 bg-transparent px-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
                 />
                 {searchInput && (
                   <button
                     type="button"
                     onClick={() => setSearchInput('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                    className="shrink-0 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
                     aria-label="Hapus pencarian"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 )}
-              </div>
-              <button
-                type="submit"
-                className="inline-flex h-13 items-center justify-center gap-2 rounded-xl bg-[#0077D7] px-6 text-sm font-bold text-white shadow-lg hover:bg-sky-500 transition-colors cursor-pointer shrink-0"
-              >
-                Cari Buku
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </form>
-
-            {/* Quick search chips */}
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-blue-200/75 font-medium">Populer:</span>
-              {QUICK_KEYWORDS.map((kw) => (
                 <button
-                  key={kw}
-                  type="button"
-                  onClick={() => handleQuickKeyword(kw)}
-                  className="rounded-full bg-white/10 px-3 py-1 font-medium text-blue-100 hover:bg-white/20 transition-colors cursor-pointer"
+                  type="submit"
+                  className="h-8.5 shrink-0 rounded-full bg-[#0077D7] px-5 text-xs sm:text-sm font-medium text-white hover:bg-[#0066BD] transition-colors cursor-pointer"
                 >
-                  {kw}
+                  Cari
                 </button>
-              ))}
+              </form>
+            </div>
+
+            {/* Right Column: Interactive 3D Rotatable Book */}
+            <div className="flex justify-center lg:col-span-5">
+              <HeroBook3D />
             </div>
           </div>
 
           {/* Live Stats Strip */}
-          <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 border-t border-white/15 pt-8">
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 border-t border-white/15 pt-6">
             <div className="rounded-2xl bg-white/8 px-4 py-3.5 ring-1 ring-white/10">
               <p className="text-xs font-medium text-blue-200/80">Total Koleksi</p>
               <p className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
@@ -314,7 +283,7 @@ export function PublicCatalogPage() {
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
                 Pilihan Pustakawan
               </p>
-              <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-[#001743]">
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#001743]">
                 Koleksi Unggulan Desa Nomporejo
               </h2>
             </div>
@@ -372,7 +341,7 @@ export function PublicCatalogPage() {
             <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
               Eksplorasi Inventaris
             </p>
-            <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-[#001743]">
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#001743]">
               Katalog Buku Lengkap
             </h2>
           </div>
@@ -703,7 +672,7 @@ export function PublicCatalogPage() {
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
                 Program Literasi Desa &amp; KKN
               </p>
-              <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-[#001743]">
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#001743]">
                 Tentang Perpustakaan Desa Nomporejo
               </h2>
               <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-600">

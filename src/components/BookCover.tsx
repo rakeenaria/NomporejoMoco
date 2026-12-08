@@ -141,11 +141,11 @@ export function BookCover({ book, size = 'md', className = '' }: BookCoverProps)
         )}
       </div>
 
-      {/* Center: Editorial Serif Title */}
+      {/* Center: Display Title */}
       <div className="relative z-10 my-auto py-2">
         <div className={`border-l-2 pl-2.5 ${theme.border}`}>
           <h4
-            className={`font-serif font-semibold tracking-tight text-white ${
+            className={`font-display font-semibold tracking-tight text-white ${
               isLarge
                 ? 'text-2xl sm:text-3xl leading-snug line-clamp-5'
                 : 'text-sm leading-snug line-clamp-4'

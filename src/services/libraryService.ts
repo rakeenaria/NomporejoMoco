@@ -15,7 +15,7 @@ import type {
 } from '../types/library'
 
 const STORAGE_KEYS = {
-  BOOKS: 'nomporejo_moco_books_v1',
+  BOOKS: 'nomporejo_moco_books_v3',
   BORROWINGS: 'nomporejo_moco_borrowings_v1',
   SETTINGS: 'nomporejo_moco_settings_v1',
   DEMO_AUTH: 'nomporejo_moco_demo_admin_v1',
@@ -301,7 +301,7 @@ export async function getBookById(id: number): Promise<Book | null> {
 }
 
 export async function getFeaturedBooks(): Promise<Book[]> {
-  const featuredIds = [3, 4, 5, 8, 25, 10, 507, 742]
+  const featuredIds = [3, 4, 5, 25, 1, 10, 18, 28]
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
       .from('books')
