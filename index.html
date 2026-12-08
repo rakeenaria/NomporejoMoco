@@ -1,66 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Nomporejo Moco</title>
-    <link rel="stylesheet" href="dashboard.css">
-</head>
-<body>
-    <div class="container">
-        <div class="main-content">
-            <div class="login-container">
-                <div class="login-box">
-                    <!-- Header dengan Logo dan Brand -->
-                    <div class="login-header">
-                        <div class="logo">
-                            <img src="assets/logo.png" alt="Logo" style="height:48px;">
-                            <h1 class="login-brand">Perpustakaan Nomporejo</h1>
-                        </div>
-                     </div>
-                    
-                    <!-- Form Login -->
-                    <form class="login-form" onsubmit="handleLogin(event)">
-                        <div class="form-group">
-                            <label for="username">Username</label>
-                            <input 
-                                type="text" 
-                                id="username" 
-                                name="username" 
-                                placeholder="Masukan username"
-                                required
-                            >
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="password">Password</label>
-                            <input 
-                                type="password" 
-                                id="password" 
-                                name="password" 
-                                placeholder="Masukan password"
-                                required
-                            >
-                        </div>
-                        
-                        <button type="submit" class="login-btn">Masuk</button>
-                    </form>
-                    
-                    <!-- Hint Text -->
-                    <div class="login-hint">
-                        <p><strong>Username:</strong> admin</p>
-                        <p><strong>Password:</strong> password123</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-    function handleLogin(event) {
-      event.preventDefault();
-      window.location.href = "Dashboard.html";
-    }
-    </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nomporejo Moco — Perpustakaan Desa Nomporejo</title>
+    <meta
+      name="description"
+      content="Katalog digital dan sistem manajemen perpustakaan Desa Nomporejo dengan 1.000 koleksi Bahan Bacaan Bermutu bantuan Perpustakaan Nasional RI Tahun 2024."
+    />
+    <link rel="icon" type="image/png" href="/images/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F8F7F4] text-slate-900 antialiased selection:bg-blue-100 selection:text-[#001743]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
