@@ -4,6 +4,8 @@ import {
   ArrowRight,
   BookMarked,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Filter,
   LayoutGrid,
@@ -15,6 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { BookCover } from '../components/BookCover'
+import { FeaturedBookCard } from '../components/FeaturedBookCard'
 import { HeroBook3D } from '../components/HeroBook3D'
 import { Pagination } from '../components/Pagination'
 import { BookStatusBadge } from '../components/StatusBadge'
@@ -35,9 +38,21 @@ import {
   type LibraryStats,
 } from '../types/library'
 
+function getFeaturedPerView(width: number): number {
+  if (width >= 1024) return 5
+  if (width >= 640) return 3
+  return 2
+}
+
 export function PublicCatalogPage() {
   const { admin } = useAuth()
   const catalogRef = useRef<HTMLElement | null>(null)
+
+  const [featuredPerView, setFeaturedPerView] = useState(() =>
+    typeof window !== 'undefined' ? getFeaturedPerView(window.innerWidth) : 5
+  )
+  const [featuredSlide, setFeaturedSlide] = useState(0)
+  const [slideDir, setSlideDir] = useState<'next' | 'prev' | null>(null)
 
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -90,7 +105,7 @@ export function PublicCatalogPage() {
       status,
       sort,
       page,
-      pageSize: 24,
+      pageSize: 20,
     })
       .then((res) => {
         if (cancelled) return
@@ -124,6 +139,35 @@ export function PublicCatalogPage() {
   }
 
   const categoryCountMap = new Map(stats?.categories.map((c) => [c.name, c.count]) || [])
+  const heroBooks = featured.slice(0, 5)
+  const featuredShowcase = featured.slice(0, 10)
+  const totalFeaturedSlides = Math.max(1, Math.ceil(featuredShowcase.length / featuredPerView))
+  const safeFeaturedSlide = Math.min(featuredSlide, totalFeaturedSlides - 1)
+  const featuredStartIndex = Math.min(
+    safeFeaturedSlide * featuredPerView,
+    Math.max(0, featuredShowcase.length - featuredPerView)
+  )
+  const visibleFeaturedBooks = featuredShowcase.slice(
+    featuredStartIndex,
+    featuredStartIndex + featuredPerView
+  )
+
+  useEffect(() => {
+    const handleResize = () => {
+      setFeaturedPerView(getFeaturedPerView(window.innerWidth))
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  const handleFeaturedStep = (direction: 'prev' | 'next') => {
+    setSlideDir(direction)
+    setFeaturedSlide((prev) => {
+      const clamped = Math.min(prev, totalFeaturedSlides - 1)
+      if (direction === 'prev') return Math.max(0, clamped - 1)
+      return Math.min(totalFeaturedSlides - 1, clamped + 1)
+    })
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-slate-900">
@@ -237,7 +281,7 @@ export function PublicCatalogPage() {
 
             {/* Right Column: Interactive 3D Rotatable Book */}
             <div className="flex justify-center lg:col-span-5">
-              <HeroBook3D />
+              <HeroBook3D books={heroBooks} />
             </div>
           </div>
 
@@ -275,10 +319,10 @@ export function PublicCatalogPage() {
         </div>
       </section>
 
-      {/* Featured Books Section */}
-      {!hasActiveFilter && featured.length > 0 && (
+      {/* Featured Books Section — 10 Books Button-Controlled Slider (No Overflow Clipping) */}
+      {!hasActiveFilter && featuredShowcase.length > 0 && (
         <section id="unggulan" className="mx-auto w-full max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+          <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
                 Pilihan Pustakawan
@@ -287,44 +331,44 @@ export function PublicCatalogPage() {
                 Koleksi Unggulan Desa Nomporejo
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={scrollToCatalog}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0077D7] hover:text-[#001743] transition-colors cursor-pointer self-start sm:self-auto"
-            >
-              Lihat semua 1.000 buku
-              <ArrowRight className="h-4 w-4" />
-            </button>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="hidden sm:inline-block mr-1 text-xs font-mono font-medium text-slate-400">
+                {safeFeaturedSlide + 1} / {totalFeaturedSlides}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleFeaturedStep('prev')}
+                disabled={safeFeaturedSlide === 0}
+                aria-label="Koleksi unggulan sebelumnya"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#001743] shadow-2xs transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleFeaturedStep('next')}
+                disabled={safeFeaturedSlide >= totalFeaturedSlides - 1}
+                aria-label="Koleksi unggulan berikutnya"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#001743] shadow-2xs transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-4">
-            {featured.slice(0, 4).map((book) => (
-              <Link
-                key={book.id}
-                to={`/buku/${book.id}`}
-                className="group flex flex-col rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-slate-200/80 hover:shadow-md hover:ring-blue-300/80 transition-all"
-              >
-                <div className="aspect-[3/4] w-full overflow-hidden rounded-xl">
-                  <BookCover
-                    book={book}
-                    className="h-full w-full group-hover:scale-[1.03] transition-transform duration-300"
-                  />
-                </div>
-                <div className="mt-3.5 flex flex-1 flex-col">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[11px] font-semibold text-[#0077D7] truncate">
-                      {book.category}
-                    </span>
-                    <BookStatusBadge status={book.status} />
-                  </div>
-                  <h3 className="text-sm font-bold text-slate-900 line-clamp-2 group-hover:text-[#0077D7] transition-colors">
-                    {book.title}
-                  </h3>
-                  <p className="mt-auto pt-2 text-xs text-slate-500 font-mono">
-                    {book.inventory_no} • {book.shelf_code}
-                  </p>
-                </div>
-              </Link>
+          <div
+            key={`${safeFeaturedSlide}-${featuredPerView}`}
+            className={`grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5 ${
+              slideDir === 'next'
+                ? 'featured-slide-next'
+                : slideDir === 'prev'
+                  ? 'featured-slide-prev'
+                  : ''
+            }`}
+          >
+            {visibleFeaturedBooks.map((book) => (
+              <FeaturedBookCard key={book.id} book={book} interactive3D />
             ))}
           </div>
         </section>
@@ -376,15 +420,15 @@ export function PublicCatalogPage() {
           </div>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex gap-2 overflow-x-auto sm:flex-wrap pb-2 sm:pb-0 mb-4">
+        {/* Category Filter Pills — Always 1 Single Row */}
+        <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 mb-4">
           <button
             type="button"
             onClick={() => {
               setCategory('all')
               setPage(1)
             }}
-            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
               category === 'all'
                 ? 'bg-[#001743] text-white shadow-xs'
                 : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
@@ -402,7 +446,7 @@ export function PublicCatalogPage() {
                   setCategory(cat)
                   setPage(1)
                 }}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
                   category === cat
                     ? 'bg-[#001743] text-white shadow-xs'
                     : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
@@ -516,15 +560,12 @@ export function PublicCatalogPage() {
 
         {/* Book Listing */}
         {loadingBooks ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-            {Array.from({ length: 12 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl bg-white p-3 ring-1 ring-slate-200/80 animate-pulse"
-              >
-                <div className="aspect-[3/4] rounded-xl bg-slate-200" />
-                <div className="mt-3 h-4 w-4/5 rounded bg-slate-200" />
-                <div className="mt-2 h-3 w-1/2 rounded bg-slate-100" />
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, idx) => (
+              <div key={idx} className="animate-pulse">
+                <div className="aspect-[3/4] rounded-r-xl rounded-l-[4px] bg-slate-200" />
+                <div className="mt-3.5 h-4 w-4/5 rounded bg-slate-200" />
+                <div className="mt-2 h-3 w-3/5 rounded bg-slate-100" />
               </div>
             ))}
           </div>
@@ -545,42 +586,9 @@ export function PublicCatalogPage() {
             </button>
           </div>
         ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {books.map((book) => (
-              <Link
-                key={book.id}
-                to={`/buku/${book.id}`}
-                className="group flex flex-col rounded-2xl bg-white p-3 shadow-xs ring-1 ring-slate-200/80 hover:shadow-md hover:ring-blue-300/80 transition-all"
-              >
-                <div className="aspect-[3/4] w-full overflow-hidden rounded-xl">
-                  <BookCover
-                    book={book}
-                    className="h-full w-full group-hover:scale-[1.03] transition-transform duration-300"
-                  />
-                </div>
-                <div className="mt-3 flex flex-1 flex-col">
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] font-mono text-slate-400 truncate">
-                      {book.inventory_no}
-                    </span>
-                    <span
-                      className={`h-2 w-2 rounded-full shrink-0 ${
-                        book.status === 'available' ? 'bg-emerald-500' : 'bg-amber-500'
-                      }`}
-                      title={book.status === 'available' ? 'Tersedia' : 'Sedang Dipinjam'}
-                    />
-                  </div>
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#0077D7] transition-colors">
-                    {book.title}
-                  </h3>
-                  <div className="mt-auto pt-2 flex items-center justify-between gap-1 text-[11px] text-slate-500">
-                    <span className="truncate">{book.shelf_code}</span>
-                    <span className="shrink-0 font-medium text-slate-400">
-                      {book.published_year}
-                    </span>
-                  </div>
-                </div>
-              </Link>
+              <FeaturedBookCard key={book.id} book={book} interactive3D={false} />
             ))}
           </div>
         ) : (
@@ -655,7 +663,7 @@ export function PublicCatalogPage() {
             page={page}
             totalPages={totalPages}
             totalItems={totalBooks}
-            pageSize={24}
+            pageSize={20}
             onPageChange={(next) => {
               setPage(next)
               scrollToCatalog()

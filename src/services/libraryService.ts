@@ -301,21 +301,24 @@ export async function getBookById(id: number): Promise<Book | null> {
 }
 
 export async function getFeaturedBooks(): Promise<Book[]> {
-  const featuredIds = [3, 4, 5, 25, 1, 10, 18, 28]
+  const featuredIds = [18, 36, 9, 11, 34, 3, 4, 5, 25, 1]
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
       .from('books')
       .select('*')
       .in('id', featuredIds)
-      .order('id', { ascending: true })
     if (!error && data && data.length > 0) {
-      return data as Book[]
+      const byId = new Map((data as Book[]).map((b) => [b.id, b]))
+      const ordered = featuredIds
+        .map((id) => byId.get(id))
+        .filter((b): b is Book => Boolean(b))
+      return ordered.length > 0 ? ordered : (data as Book[])
     }
   }
   const all = readLocalBooks()
   const byId = new Map(all.map((b) => [b.id, b]))
   const picked = featuredIds.map((id) => byId.get(id)).filter((b): b is Book => Boolean(b))
-  return picked.length >= 4 ? picked : all.slice(0, 8)
+  return picked.length >= 10 ? picked : all.slice(0, 10)
 }
 
 export async function getRelatedBooks(category: string, excludeId: number): Promise<Book[]> {
