@@ -2,7 +2,7 @@
 
 **Nomporejo Moco** adalah aplikasi web katalog publik dan manajemen sirkulasi perpustakaan untuk **Desa Nomporejo**. Awalnya dikembangkan sebagai proyek **KKN (Kuliah Kerja Nyata)** untuk mendigitalisasi **1.000 koleksi buku Bahan Bacaan Bermutu bantuan Perpustakaan Nasional RI Tahun 2024**, proyek ini telah dikembangkan ulang menggunakan stack modern **React + TypeScript + Tailwind CSS + Supabase PostgreSQL**.
 
-----
+---
 
 ## Fitur Utama
 
