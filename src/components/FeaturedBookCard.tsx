@@ -89,7 +89,7 @@ export function FeaturedBookCard({
       onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`group flex flex-col focus:outline-none ${className}`}
+      className={`group relative z-0 hover:z-20 flex flex-col focus:outline-none ${className}`}
     >
       {interactive3D ? (
         /* 3D Book Stage — flat at rest, extrudes physical book thickness on hover */

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  BookMarked,
   BookOpen,
   ChevronLeft,
   ChevronRight,
@@ -19,7 +18,9 @@ import {
 import { BookCover } from '../components/BookCover'
 import { FeaturedBookCard } from '../components/FeaturedBookCard'
 import { HeroBook3D } from '../components/HeroBook3D'
+import { NomporejoMap } from '../components/NomporejoMap'
 import { Pagination } from '../components/Pagination'
+import SideRays from '../components/SideRays'
 import { BookStatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -226,22 +227,36 @@ export function PublicCatalogPage() {
 
       {/* Editorial Hero */}
       <section className="relative flex min-h-[64svh] lg:min-h-[66vh] flex-col overflow-hidden bg-[#001743] text-white">
-        {/* Subtle library pattern lines */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-15"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 15% 25%, #0077D7 0%, transparent 45%), radial-gradient(circle at 85% 70%, #D97706 0%, transparent 40%)',
-          }}
-        />
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-9 lg:px-8 lg:py-8">
+        {/* WebGL Volumetric Side Rays */}
+        <div className="pointer-events-none absolute inset-0 z-0">
+          <SideRays
+            rayColor1="#FFC46B"
+            rayColor2="#96c8ff"
+            blend={0.62}
+            origin="top-right"
+            speed={2.5}
+            intensity={2}
+            spread={2}
+            density={5}
+            followMouse
+          />
+        </div>
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-9 lg:px-8 lg:py-8">
           <div className="my-auto grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Left Column: Headline & Pill Search */}
             <div className="lg:col-span-7">
               <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.35rem] leading-[1.18]">
                 <span className="block">Jendela Literasi</span>
                 <span className="block">&amp; Katalog Digital</span>
-                <span className="block text-sky-300">Desa Nomporejo</span>
+                <span className="block">
+                  <a
+                    href="#tentang"
+                    title="Lihat tentang Desa Nomporejo"
+                    className="inline-block text-[#0077D7] transition-colors  decoration-2 cursor-pointer"
+                  >
+                    Desa Nomporejo
+                  </a>
+                </span>
               </h1>
 
               {/* Hero Search Bar */}
@@ -250,7 +265,7 @@ export function PublicCatalogPage() {
                   e.preventDefault()
                   scrollToCatalog()
                 }}
-                className="mt-7 flex max-w-lg items-center gap-1.5 rounded-full bg-white p-1 pl-3.5 shadow-md ring-1 ring-white/15 focus-within:ring-2 focus-within:ring-sky-400"
+                className="mt-8 flex max-w-lg items-center gap-1.5 rounded-full bg-white p-1 pl-3.5 shadow-md ring-1 ring-white/15 focus-within:ring-2 focus-within:ring-sky-400"
               >
                 <Search className="h-4 w-4 shrink-0 text-slate-400" />
                 <input
@@ -304,7 +319,7 @@ export function PublicCatalogPage() {
       </section>
 
       {/* Featured Books Section — 10 Books Button-Controlled Slider (No Overflow Clipping) */}
-      {!hasActiveFilter && featuredShowcase.length > 0 && (
+      {featuredShowcase.length > 0 && (
         <section id="unggulan" className="mx-auto w-full max-w-7xl px-4 pt-9 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
@@ -375,13 +390,25 @@ export function PublicCatalogPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-md border border-slate-200 bg-white p-1">
+            <div
+              role="group"
+              aria-label="Mode tampilan katalog"
+              className="relative inline-grid grid-cols-2 rounded-full border border-slate-200 bg-white p-1 shadow-2xs"
+            >
+              {/* Animated sliding active pill */}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#001743] shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  viewMode === 'list' ? 'translate-x-full' : 'translate-x-0'
+                }`}
+              />
               <button
                 type="button"
+                aria-pressed={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors duration-200 ${
                   viewMode === 'grid'
-                    ? 'bg-[#001743] text-white'
+                    ? 'text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -390,10 +417,11 @@ export function PublicCatalogPage() {
               </button>
               <button
                 type="button"
+                aria-pressed={viewMode === 'list'}
                 onClick={() => setViewMode('list')}
-                className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors duration-200 ${
                   viewMode === 'list'
-                    ? 'bg-[#001743] text-white'
+                    ? 'text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -404,8 +432,97 @@ export function PublicCatalogPage() {
           </div>
         </div>
 
+        {/* Filter Toolbar */}
+        <div className="mb-2.5 rounded-xl bg-white px-3 py-2.5 shadow-xs ring-1 ring-slate-200/80">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-12">
+            <div className="relative lg:col-span-5">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Filter judul, penulis, atau No. Inventaris..."
+                className="h-8.5 w-full rounded-full border border-slate-200 bg-slate-50/70 pl-8.5 pr-7 text-xs sm:text-[13px] focus:border-[#0077D7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => setSearchInput('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="lg:col-span-2">
+              <select
+                value={shelfCode}
+                onChange={(e) => {
+                  setShelfCode(e.target.value)
+                  setPage(1)
+                }}
+                aria-label="Filter rak"
+                className="h-8.5 w-full rounded-full border border-slate-200 bg-white px-2.5 text-xs sm:text-[13px] text-slate-700 focus:border-[#0077D7] focus:outline-none"
+              >
+                <option value="all">Semua Rak</option>
+                {SHELF_OPTIONS.map((s) => (
+                  <option key={s.shelf_code} value={s.shelf_code}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="lg:col-span-2">
+              <select
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value as 'all' | BookStatus)
+                  setPage(1)
+                }}
+                aria-label="Filter status ketersediaan"
+                className="h-8.5 w-full rounded-full border border-slate-200 bg-white px-2.5 text-xs sm:text-[13px] text-slate-700 focus:border-[#0077D7] focus:outline-none"
+              >
+                <option value="all">Semua Status</option>
+                <option value="available">Tersedia</option>
+                <option value="borrowed">Sedang Dipinjam</option>
+              </select>
+            </div>
+
+            <div className="lg:col-span-3 flex gap-2">
+              <select
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value as BookSortOption)
+                  setPage(1)
+                }}
+                aria-label="Urutkan buku"
+                className="h-8.5 flex-1 rounded-full border border-slate-200 bg-white px-2.5 text-xs sm:text-[13px] text-slate-700 focus:border-[#0077D7] focus:outline-none"
+              >
+                <option value="id_asc">Urut: No. Inventaris</option>
+                <option value="title_asc">Urut: Judul A – Z</option>
+                <option value="title_desc">Urut: Judul Z – A</option>
+                <option value="newest">Urut: Terbaru Ditambahkan</option>
+              </select>
+
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex h-8.5 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+                  title="Reset semua filter"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
         {/* Category Filter Tabs — Always 1 Single Row */}
-        <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 mb-4">
+        <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 mb-6">
           <button
             type="button"
             onClick={() => {
@@ -442,106 +559,6 @@ export function PublicCatalogPage() {
           })}
         </div>
 
-        {/* Filter Toolbar */}
-        <div className="mb-6 rounded-lg bg-white p-4 shadow-xs ring-1 ring-slate-200/80">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-            <div className="relative lg:col-span-5">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Filter judul, penulis, atau No. Inventaris..."
-                className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 pl-10 pr-8 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => setSearchInput('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            <div className="lg:col-span-2">
-              <select
-                value={shelfCode}
-                onChange={(e) => {
-                  setShelfCode(e.target.value)
-                  setPage(1)
-                }}
-                aria-label="Filter rak"
-                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
-              >
-                <option value="all">Semua Rak</option>
-                {SHELF_OPTIONS.map((s) => (
-                  <option key={s.shelf_code} value={s.shelf_code}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="lg:col-span-2">
-              <select
-                value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value as 'all' | BookStatus)
-                  setPage(1)
-                }}
-                aria-label="Filter status ketersediaan"
-                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
-              >
-                <option value="all">Semua Status</option>
-                <option value="available">Tersedia</option>
-                <option value="borrowed">Sedang Dipinjam</option>
-              </select>
-            </div>
-
-            <div className="lg:col-span-3 flex gap-2">
-              <select
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value as BookSortOption)
-                  setPage(1)
-                }}
-                aria-label="Urutkan buku"
-                className="h-10 flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
-              >
-                <option value="id_asc">Urut: No. Inventaris</option>
-                <option value="title_asc">Urut: Judul A – Z</option>
-                <option value="title_desc">Urut: Judul Z – A</option>
-                <option value="newest">Urut: Terbaru Ditambahkan</option>
-              </select>
-
-              {hasActiveFilter && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex h-10 items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
-                  title="Reset semua filter"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  Reset
-                </button>
-              )}
-            </div>
-          </div>
-
-          {hasActiveFilter && (
-            <div className="mt-3 flex items-center gap-2 text-xs text-slate-600 pt-2.5 border-t border-slate-100">
-              <Filter className="h-3.5 w-3.5 text-[#0077D7]" />
-              <span>
-                Ditemukan{' '}
-                <strong className="text-slate-900">{totalBooks.toLocaleString('id-ID')}</strong>{' '}
-                buku sesuai filter aktif.
-              </span>
-            </div>
-          )}
-        </div>
-
         {/* Book Listing */}
         {loadingBooks ? (
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -570,13 +587,19 @@ export function PublicCatalogPage() {
             </button>
           </div>
         ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          <div
+            key="view-grid"
+            className="catalog-view-enter grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+          >
             {books.map((book) => (
-              <FeaturedBookCard key={book.id} book={book} interactive3D={false} />
+              <FeaturedBookCard key={book.id} book={book} />
             ))}
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80">
+          <div
+            key="view-list"
+            className="catalog-view-enter overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"
+          >
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -656,11 +679,11 @@ export function PublicCatalogPage() {
         </div>
       </section>
 
-      {/* About & Library Service Info */}
+      {/* About Section */}
       <section id="tentang" className="border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7">
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
                 Latar Belakang &amp; Pengembangan
               </p>
@@ -689,41 +712,49 @@ export function PublicCatalogPage() {
               </div>
             </div>
 
-            <div className="rounded-lg bg-[#F8F7F4] p-6 ring-1 ring-slate-200/80 space-y-4 self-start">
-              <h3 className="text-sm font-bold text-[#001743]">Informasi Layanan</h3>
-              <div className="flex items-start gap-3 text-sm text-slate-600">
-                <MapPin className="h-4 w-4 text-[#0077D7] shrink-0 mt-0.5" />
-                <span>{settings?.address || 'Balai Kalurahan Nomporejo, Galur, Kulon Progo'}</span>
-              </div>
-              <div className="flex items-start gap-3 text-sm text-slate-600">
-                <Clock className="h-4 w-4 text-[#0077D7] shrink-0 mt-0.5" />
-                <span>{settings?.open_hours || 'Senin – Sabtu, 08.00 – 15.00 WIB'}</span>
-              </div>
-              <div className="flex items-start gap-3 text-sm text-slate-600">
-                <BookMarked className="h-4 w-4 text-[#0077D7] shrink-0 mt-0.5" />
-                <span>
-                  Gratis untuk warga desa • Maksimal pinjam{' '}
-                  <strong>{settings?.max_books_per_member ?? 3} buku</strong> selama{' '}
-                  <strong>{settings?.max_loan_days ?? 7} hari</strong>.
-                </span>
+            <div className="flex flex-col items-center justify-center lg:col-span-5">
+              <div className="w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[360px]">
+                <NomporejoMap />
+                <p className="mt-3 text-right text-[11px] font-medium tracking-wide text-slate-400">
+                  *Peta Wilayah Kalurahan Nomporejo
+                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Footer & Informasi Layanan */}
       <footer className="bg-[#001743] text-blue-100/80">
-        <div className="mx-auto flex flex-col sm:flex-row max-w-7xl items-center justify-between gap-4 px-4 py-6 sm:px-6 lg:px-8 text-xs">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex flex-col justify-between gap-6 max-w-7xl px-4 py-9 sm:px-6 md:flex-row md:items-center lg:px-8">
+          <div className="flex items-center gap-4">
             <img
               src="/images/logo.png"
               alt="Logo"
-              className="h-6 w-6 rounded bg-white p-0.5 object-contain"
+              className="h-12 w-12 sm:h-14 sm:w-14 rounded-xl  p-2 shadow-sm object-contain shrink-0"
             />
-            <span className="font-semibold text-white">Nomporejo Moco</span>
-            <span className="text-blue-300/60">|</span>
-            <span>Perpustakaan Desa Nomporejo</span>
+            <div>
+              <span className="block text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                {settings?.village_name || 'Nomporejo Moco'}
+              </span>
+              <span className="block text-xs sm:text-sm font-medium text-blue-200/80">
+                {settings?.library_name || 'Perpustakaan Desa Nomporejo'}
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 md:max-w-md">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+              Informasi Layanan
+            </h3>
+            <div className="flex items-start gap-2.5 text-xs text-blue-100/85">
+              <MapPin className="h-4 w-4 text-white shrink-0 mt-0.5" />
+              <span>{settings?.address || 'Balai Kalurahan Nomporejo, Galur, Kulon Progo'}</span>
+            </div>
+            <div className="flex items-start gap-2.5 text-xs text-blue-100/85">
+              <Clock className="h-4 w-4 text-white shrink-0 mt-0.5" />
+              <span>{settings?.open_hours || 'Senin – Sabtu, 08.00 – 15.00 WIB'}</span>
+            </div>
           </div>
         </div>
       </footer>
