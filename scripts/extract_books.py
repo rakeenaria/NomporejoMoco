@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXCEL_PATH = ROOT / "assets" / "daftar buku bantuan perpusnas.xlsx"
 JSON_OUT = ROOT / "src" / "data" / "books.json"
+ENRICHED_PATH = ROOT / "src" / "data" / "enriched_books.json"
 SEED_SQL_OUT = ROOT / "supabase" / "seed.sql"
 
 REAL_COVERS_BY_ID = {
@@ -169,7 +170,14 @@ def classify_category(title: str) -> str:
     return "Cerita Anak"
 
 
+def load_enriched() -> dict:
+    if not ENRICHED_PATH.exists():
+        return {}
+    return json.loads(ENRICHED_PATH.read_text(encoding="utf-8"))
+
+
 def parse_excel():
+    enriched = load_enriched()
     ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
     with zipfile.ZipFile(EXCEL_PATH) as z:
         shared = []
@@ -214,7 +222,11 @@ def parse_excel():
             title = clean_title(vals[1])
             qty = int(vals[2]) if len(vals) >= 3 and vals[2].isdigit() else 1
             category = classify_category(title)
-            cover_url = REAL_COVERS_BY_ID.get(num)
+            meta = enriched.get(str(num), {}) if isinstance(enriched, dict) else {}
+            author = meta.get("author") or "Tim Penulis Perpusnas"
+            publisher = meta.get("publisher") or "Perpustakaan Nasional RI"
+            published_year = int(meta["published_year"]) if meta.get("published_year") is not None else 2024
+            cover_url = meta.get("cover_url") or REAL_COVERS_BY_ID.get(num)
             shelf_letter = current_shelf.split()[-1]
             inventory_no = f"{num:04d}/{shelf_letter}-PN/2024"
 
@@ -227,9 +239,9 @@ def parse_excel():
                     "id": num,
                     "inventory_no": inventory_no,
                     "title": title,
-                    "author": "Tim Penulis Perpusnas",
-                    "publisher": "Perpustakaan Nasional RI",
-                    "published_year": 2024,
+                    "author": author,
+                    "publisher": publisher,
+                    "published_year": published_year,
                     "category": category,
                     "box_group": current_box,
                     "shelf_code": current_shelf,
@@ -333,7 +345,9 @@ def main():
     cats = Counter(b["category"] for b in books)
     boxes = Counter(b["box_group"] for b in books)
     covers = sum(1 for b in books if b["cover_url"])
+    enriched_count = sum(1 for b in books if b["author"] != "Tim Penulis Perpusnas")
     print(f"Extracted {len(books)} books successfully!")
+    print(f"Enriched real metadata: {enriched_count}")
     print(f"Matched real covers: {covers}")
     print("Categories:", dict(cats))
     print("Boxes:", dict(boxes))

@@ -158,7 +158,7 @@ export function BookDetailPage() {
                 </span>
               </div>
 
-              <h1 className="mt-4 font-serif text-3xl sm:text-4xl font-semibold leading-tight text-[#001743]">
+              <h1 className="mt-4 font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-[#001743]">
                 {book.title}
               </h1>
 
@@ -284,7 +284,7 @@ export function BookDetailPage() {
         {/* Related Books */}
         {related.length > 0 && (
           <section className="mt-10">
-            <h2 className="font-serif text-2xl font-semibold text-[#001743] mb-4">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-[#001743] mb-4">
               Buku Lain di Kategori {book.category}
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

@@ -69,7 +69,7 @@ export function LoginPage() {
             </div>
           </div>
 
-          <h1 className="mt-10 font-serif text-4xl font-semibold leading-tight">
+          <h1 className="mt-10 font-display text-4xl font-semibold tracking-tight leading-tight">
             Kelola 1.000 Koleksi Buku &amp; Sirkulasi Warga dengan Mudah.
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-blue-100/80 max-w-md">

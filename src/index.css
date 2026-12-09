@@ -2,7 +2,8 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Newsreader", Georgia, Cambria, serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --color-navy-950: #001030;
   --color-navy-900: #001743;
   --color-navy-800: #0A255C;
@@ -34,4 +35,136 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Interactive 3D Hero Book */
+.hero-book-stage {
+  --book-w: 224px;
+  --book-h: 306px;
+  --book-d: 18px;
+  perspective: 1500px;
+}
+
+@media (min-width: 640px) {
+  .hero-book-stage {
+    --book-w: 266px;
+    --book-h: 364px;
+    --book-d: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-book-stage {
+    --book-w: 288px;
+    --book-h: 394px;
+    --book-d: 22px;
+  }
+}
+
+.hero-book-pivot {
+  position: relative;
+  width: var(--book-w);
+  height: var(--book-h);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hero-book-face {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.hero-book-pages-y {
+  background-color: #f6f1e6;
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, transparent 10%, transparent 90%, rgba(0, 0, 0, 0.1) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #faf6ed 0px,
+      #faf6ed 1.25px,
+      #e2d8c5 1.75px,
+      #f2ece0 2.5px
+    );
+}
+
+.hero-book-pages-x {
+  background-color: #f4eee2;
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0%, transparent 12%, transparent 92%, rgba(0, 0, 0, 0.06) 100%),
+    repeating-linear-gradient(
+      180deg,
+      #faf6ed 0px,
+      #faf6ed 1.25px,
+      #e2d8c5 1.75px,
+      #f2ece0 2.5px
+    );
+}
+
+@keyframes heroBookFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.hero-book-float {
+  animation: heroBookFloat 5s ease-in-out infinite;
+}
+
+@keyframes featuredSlideNext {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes featuredSlidePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.featured-slide-next {
+  animation: featuredSlideNext 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.featured-slide-prev {
+  animation: featuredSlidePrev 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes catalogViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.catalog-view-enter {
+  animation: catalogViewEnter 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
