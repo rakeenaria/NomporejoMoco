@@ -349,19 +349,22 @@ export function HeroBook3D({
   const shouldShowControls = showControls ?? (!isDetail && displayBooks.length > 1)
   const [activeIndex, setActiveIndex] = useState(0)
   const [isDraggingUI, setIsDraggingUI] = useState(false)
-  const [isRotationPaused, setIsRotationPaused] = useState(false)
+  const [isFloatingMode, setIsFloatingMode] = useState(true)
   const [imgErrorIds, setImgErrorIds] = useState<Record<number, boolean>>({})
 
   const pivotRef = useRef<HTMLDivElement | null>(null)
   const frontSheenRef = useRef<HTMLDivElement | null>(null)
   const shadowRef = useRef<HTMLDivElement | null>(null)
 
-  // 3D rotation state stored in refs for zero-re-render 60fps animation
+  // 3D rotation & weightless levitation state stored in refs for 60fps animation
   const currentRot = useRef({ x: INITIAL_ROT_X, y: INITIAL_ROT_Y })
   const targetRot = useRef({ x: INITIAL_ROT_X, y: INITIAL_ROT_Y })
   const isDragging = useRef(false)
-  const rotationPausedRef = useRef(false)
-  rotationPausedRef.current = isRotationPaused
+  const floatingModeRef = useRef(true)
+  floatingModeRef.current = isFloatingMode
+  const floatBlendRef = useRef(0)
+  const floatPhaseRef = useRef(0)
+  const idlePhaseRef = useRef(0)
   const resumeAutoAt = useRef(0)
   const lastPointer = useRef({ x: 0, y: 0 })
   const pointerDownPos = useRef({ x: 0, y: 0 })
@@ -373,11 +376,13 @@ export function HeroBook3D({
   const theme = getBookTheme(activeBook)
   const hasValidCover = Boolean(activeBook.cover_url && !imgErrorIds[activeBook.id])
 
-  // Resume rotation by default when switching to a different book on detail page
+  // Reset to default floating mode when switching to a different book on detail page
   useEffect(() => {
     if (!isDetail) return
-    setIsRotationPaused(false)
-    rotationPausedRef.current = false
+    setIsFloatingMode(true)
+    floatingModeRef.current = true
+    floatBlendRef.current = 0
+    floatPhaseRef.current = 0
   }, [activeBook.id, isDetail])
 
   // Snap to canonical initial angle on detail page when switching books or while flight transition is running
@@ -385,15 +390,20 @@ export function HeroBook3D({
     if (!isDetail && !pauseAnimation) return
     currentRot.current = { x: INITIAL_ROT_X, y: INITIAL_ROT_Y }
     targetRot.current = { x: INITIAL_ROT_X, y: INITIAL_ROT_Y }
+    if (pauseAnimation) {
+      floatBlendRef.current = 0
+      floatPhaseRef.current = 0
+      idlePhaseRef.current = 0
+    }
     if (pivotRef.current) {
       pivotRef.current.style.transform = `rotateX(${INITIAL_ROT_X.toFixed(2)}deg) rotateY(${INITIAL_ROT_Y.toFixed(2)}deg)`
     }
     if (!pauseAnimation) {
-      resumeAutoAt.current = performance.now() + 250
+      resumeAutoAt.current = performance.now() + 180
     }
   }, [activeBook.id, isDetail, pauseAnimation])
 
-  // Time-based smooth continuous 360° auto-rotation + dynamic gloss reflection loop
+  // Time-based smooth continuous 360° auto-rotation + click-to-float weightless levitation loop
   useEffect(() => {
     let rafId = 0
     let lastTime = performance.now()
@@ -402,30 +412,58 @@ export function HeroBook3D({
       const dt = Math.min(0.05, (now - lastTime) / 1000)
       lastTime = now
 
+      let floatX = 0
+      let floatY = 0
+      let swayX = 0
+      let swayY = 0
+      let swayZ = 0
+
       if (pauseRef.current) {
         currentRot.current.x = INITIAL_ROT_X
         currentRot.current.y = INITIAL_ROT_Y
         targetRot.current.x = INITIAL_ROT_X
         targetRot.current.y = INITIAL_ROT_Y
+        floatBlendRef.current = 0
+        idlePhaseRef.current = 0
       } else {
-        if (!isDragging.current && !rotationPausedRef.current && now >= resumeAutoAt.current) {
-          targetRot.current.y += AUTO_ROTATE_DEG_PER_SEC * dt
-          targetRot.current.x += (INITIAL_ROT_X - targetRot.current.x) * Math.min(1, dt * 1.5)
+        const targetBlend = floatingModeRef.current && !isDragging.current ? 1 : 0
+        floatBlendRef.current += (targetBlend - floatBlendRef.current) * Math.min(1, dt * 4.5)
+        const b = floatBlendRef.current
+
+        if (!isDragging.current) {
+          idlePhaseRef.current += dt
+          if (!floatingModeRef.current && now >= resumeAutoAt.current) {
+            targetRot.current.y += AUTO_ROTATE_DEG_PER_SEC * dt
+            targetRot.current.x += (INITIAL_ROT_X - targetRot.current.x) * Math.min(1, dt * 1.5)
+          }
+          if (b > 0.005) {
+            floatPhaseRef.current += dt
+          }
         }
 
         const ease = isDragging.current ? 0.3 : 0.14
         currentRot.current.x += (targetRot.current.x - currentRot.current.x) * ease
         currentRot.current.y += (targetRot.current.y - currentRot.current.y) * ease
+
+        // Subtle idle bob when rotating normally, smoothly blending into weightless 3D levitation when clicked
+        const idleY = isDragging.current ? 0 : -Math.sin(idlePhaseRef.current * 1.25) * 3.5 * (1 - b)
+        const t = floatPhaseRef.current
+        const levitateY = (-10 - Math.sin(t * 1.65) * 10) * b
+        floatY = idleY + levitateY
+        floatX = Math.sin(t * 0.95) * 4 * b
+        swayY = Math.sin(t * 1.15) * 9 * b
+        swayX = Math.cos(t * 1.35) * 4.5 * b
+        swayZ = Math.sin(t * 0.85) * 2.4 * b
       }
 
-      const rx = currentRot.current.x
-      const ry = currentRot.current.y
+      const rx = currentRot.current.x + swayX
+      const ry = currentRot.current.y + swayY
       const radY = (ry * Math.PI) / 180
       const sinY = Math.sin(radY)
       const cosY = Math.cos(radY)
 
       if (pivotRef.current) {
-        pivotRef.current.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+        pivotRef.current.style.transform = `translate3d(${floatX.toFixed(2)}px, ${floatY.toFixed(2)}px, 0px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${swayZ.toFixed(2)}deg)`
       }
 
       // Subtle satin laminated reflection sweep across front cover
@@ -437,8 +475,11 @@ export function HeroBook3D({
       }
 
       if (shadowRef.current) {
-        const scaleX = 0.62 + Math.abs(cosY) * 0.38
-        shadowRef.current.style.transform = `scaleX(${scaleX.toFixed(3)})`
+        const liftRatio = Math.max(0, Math.min(1, -floatY / 24))
+        const scaleX = (0.62 + Math.abs(cosY) * 0.38) * (1 - liftRatio * 0.22)
+        const scaleY = 1 - liftRatio * 0.18
+        shadowRef.current.style.transform = `scaleX(${scaleX.toFixed(3)}) scaleY(${scaleY.toFixed(3)})`
+        shadowRef.current.style.opacity = (1 - liftRatio * 0.35).toFixed(3)
       }
 
       rafId = window.requestAnimationFrame(animate)
@@ -477,21 +518,17 @@ export function HeroBook3D({
     )
 
     if (moved < 6) {
-      if (isDetail || displayBooks.length <= 1) {
-        const nextPaused = !rotationPausedRef.current
-        rotationPausedRef.current = nextPaused
-        setIsRotationPaused(nextPaused)
-        if (nextPaused) {
-          targetRot.current.x = currentRot.current.x
-          targetRot.current.y = currentRot.current.y
-        } else {
-          resumeAutoAt.current = 0
-        }
+      const nextFloating = !floatingModeRef.current
+      floatingModeRef.current = nextFloating
+      setIsFloatingMode(nextFloating)
+      if (nextFloating) {
+        targetRot.current.x = currentRot.current.x
+        targetRot.current.y = currentRot.current.y
+        floatPhaseRef.current = 0
       } else {
-        setActiveIndex((prev) => (prev + 1) % displayBooks.length)
-        resumeAutoAt.current = performance.now() + 250
+        resumeAutoAt.current = 0
       }
-    } else if (!rotationPausedRef.current) {
+    } else if (!floatingModeRef.current) {
       resumeAutoAt.current = performance.now() + 800
     }
 
@@ -527,11 +564,7 @@ export function HeroBook3D({
       {/* Interactive 3D Stage */}
       <div
         role="region"
-        aria-label={
-          isDetail || displayBooks.length <= 1
-            ? `Ilustrasi buku 3D ${activeBook.title}. Geser untuk memutar 360 derajat, atau klik untuk ${isRotationPaused ? 'melanjutkan' : 'menghentikan'} rotasi.`
-            : `Ilustrasi buku 3D ${activeBook.title}. Geser untuk memutar atau klik untuk mengganti cover.`
-        }
+        aria-label={`Ilustrasi buku 3D ${activeBook.title}. Geser untuk memutar 360 derajat, atau klik untuk ${isFloatingMode ? 'putar otomatis' : 'kembali melayang'}.`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -546,12 +579,10 @@ export function HeroBook3D({
       >
         <div
           ref={bookAnchorRef}
-          className={pauseAnimation ? '' : 'hero-book-float'}
           style={{
             width: 'var(--book-w)',
             height: 'var(--book-h)',
             transformStyle: 'preserve-3d',
-            animationPlayState: isDraggingUI || isRotationPaused ? 'paused' : 'running',
             visibility: hideBook ? 'hidden' : 'visible',
           }}
         >
@@ -573,18 +604,19 @@ export function HeroBook3D({
       <div
         ref={shadowRef}
         aria-hidden="true"
-        className={`-mt-3 h-4 rounded-full blur-lg transition-opacity duration-300 ${
+        className={`-mt-3 h-4 rounded-full blur-lg transition-none ${
           isDetail
             ? 'w-52 sm:w-60 lg:w-64 bg-[#001743]/22'
             : 'w-52 sm:w-64 bg-black/45'
-        } ${hideBook ? 'opacity-0' : 'opacity-100'}`}
+        }`}
+        style={{ visibility: hideBook ? 'hidden' : 'visible' }}
       />
 
       {isDetail && (
         <p className="relative z-10 mt-3 text-[11px] font-medium text-slate-400">
-          {isRotationPaused
-            ? 'Rotasi dijeda • Klik untuk putar lagi atau geser manual'
-            : 'Geser untuk memutar 360° • Klik untuk berhenti'}
+          {isFloatingMode
+            ? 'Geser untuk memutar • Klik untuk putar otomatis'
+            : 'Putar otomatis aktif • Klik untuk kembali melayang'}
         </p>
       )}
 

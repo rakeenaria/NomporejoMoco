@@ -33,7 +33,11 @@ export function BookDetailPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { admin } = useAuth()
-  const { isTransitioningBook, registerTargetRect } = useBookTransition()
+  const {
+    isBookHiddenForTransition,
+    isBookPausedForTransition,
+    registerTargetElement,
+  } = useBookTransition()
   const numericId = parseBookIdFromSlug(slug)
 
   const routeState = location.state as BookDetailLocationState | null
@@ -43,12 +47,14 @@ export function BookDetailPage() {
   const bookAnchorRef = useRef<HTMLDivElement | null>(null)
   const [book, setBook] = useState<Book | null>(preloadedBook)
   const [related, setRelated] = useState<Book[]>([])
+  const [relatedLoaded, setRelatedLoaded] = useState(false)
   const [settings, setSettings] = useState<LibrarySettings | null>(null)
   const [loading, setLoading] = useState(!preloadedBook)
 
   const activeBook = book?.id === numericId ? book : preloadedBook
   const activeBookId = activeBook?.id ?? null
-  const isTransitioning = activeBookId ? isTransitioningBook(activeBookId) : false
+  const isBookHidden = activeBookId ? isBookHiddenForTransition(activeBookId) : false
+  const isBookPaused = activeBookId ? isBookPausedForTransition(activeBookId) : false
   const heroBooks = useMemo(() => (activeBook ? [activeBook] : []), [activeBook])
 
   // Snap scroll to top once per book navigation before paint
@@ -57,29 +63,17 @@ export function BookDetailPage() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [numericId])
 
-  // Report destination 3D anchor rect for the Home -> Detail flight transition
+  // Register live 3D anchor DOM element for the Home -> Detail flight transition
   useLayoutEffect(() => {
-    if (!activeBookId || !isTransitioning || !bookAnchorRef.current) return
-    const el = bookAnchorRef.current
-    const rect = el.getBoundingClientRect()
-    const depthRaw = window.getComputedStyle(el).getPropertyValue('--book-d').trim()
-    const depthPx = Number.parseFloat(depthRaw) || 20
-    registerTargetRect(
-      activeBookId,
-      {
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height,
-      },
-      depthPx
-    )
-  }, [activeBookId, isTransitioning, registerTargetRect])
+    if (!activeBookId || !isBookPaused || !bookAnchorRef.current) return
+    registerTargetElement(activeBookId, bookAnchorRef.current)
+  }, [activeBookId, isBookPaused, registerTargetElement])
 
   useEffect(() => {
     if (!numericId) {
       setBook(null)
       setRelated([])
+      setRelatedLoaded(true)
       setLoading(false)
       return
     }
@@ -94,6 +88,7 @@ export function BookDetailPage() {
       setBook(null)
     }
     setRelated([])
+    setRelatedLoaded(false)
 
     Promise.all([getBookById(numericId), getSettings()])
       .then(async ([found, cfg]) => {
@@ -106,7 +101,10 @@ export function BookDetailPage() {
         }
       })
       .finally(() => {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) {
+          setRelatedLoaded(true)
+          setLoading(false)
+        }
       })
 
     return () => {
@@ -161,7 +159,7 @@ export function BookDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4]">
+    <div className="min-h-screen flex flex-col bg-[#F8F7F4]">
       {/* Simple Top Bar */}
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
@@ -199,18 +197,19 @@ export function BookDetailPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-        {/* Main Detail Card */}
-        <div className="rounded-lg bg-white p-6 sm:p-8 shadow-xs ring-1 ring-slate-200/80">
-          <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
+      <main className="flex-1 flex flex-col">
+        {/* Main Book Detail Section (transparent on paper canvas, no card border) */}
+        <section className="flex flex-1 items-center">
+          <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+            <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
             {/* Interactive 3D Hero Book Display */}
             <div className="md:col-span-5 flex items-center justify-center">
               <HeroBook3D
                 books={heroBooks}
                 variant="detail"
                 showControls={false}
-                hideBook={isTransitioning}
-                pauseAnimation={isTransitioning}
+                hideBook={isBookHidden}
+                pauseAnimation={isBookPaused}
                 bookAnchorRef={bookAnchorRef}
               />
             </div>
@@ -219,6 +218,11 @@ export function BookDetailPage() {
             <div
               key={activeBook.id}
               className="detail-content-enter md:col-span-7 flex flex-col"
+              style={
+                routeState?.fromBookTransition
+                  ? { animationDelay: '110ms' }
+                  : undefined
+              }
             >
               <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-[#001743]">
                 {activeBook.title}
@@ -241,7 +245,7 @@ export function BookDetailPage() {
               </p>
 
               {/* Metadata Grid */}
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 rounded-lg bg-[#F8F7F4] p-5 ring-1 ring-slate-200/70">
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 rounded-lg bg-white p-5 shadow-2xs ring-1 ring-slate-200/70">
                 <div className="flex items-start gap-3">
                   <Hash className="h-4 w-4 text-[#0077D7] mt-0.5 shrink-0" />
                   <div>
@@ -354,18 +358,33 @@ export function BookDetailPage() {
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        </section>
 
-        {/* Related Books — matches Catalog card style with 3D hover, title & availability */}
-        {related.length > 0 && (
-          <section className="mt-30 border-t border-slate-200 pt-10">
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-[#001743] mb-6">
-              Buku Lain di Kategori {activeBook.category}
-            </h2>
-            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4">
-              {related.map((item) => (
-                <FeaturedBookCard key={item.id} book={item} />
-              ))}
+        {/* Related Books — full-width white section anchored to the bottom */}
+        {(!relatedLoaded || related.length > 0) && (
+          <section className="mt-auto border-t border-slate-200 bg-white">
+            <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-[#001743] mb-6">
+                Buku Lain di Kategori {activeBook.category}
+              </h2>
+              {relatedLoaded ? (
+                <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4">
+                  {related.map((item) => (
+                    <FeaturedBookCard key={item.id} book={item} />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4 animate-pulse">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="flex flex-col">
+                      <div className="aspect-[3/4] w-full rounded-r-xl rounded-l-[4px] bg-slate-200/80" />
+                      <div className="mt-3.5 h-4 w-4/5 rounded bg-slate-200/80" />
+                      <div className="mt-2 h-3 w-1/2 rounded bg-slate-100" />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}

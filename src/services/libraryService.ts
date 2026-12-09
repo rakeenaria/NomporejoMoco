@@ -15,7 +15,7 @@ import type {
 } from '../types/library'
 
 const STORAGE_KEYS = {
-  BOOKS: 'nomporejo_moco_books_v3',
+  BOOKS: 'nomporejo_moco_books_v4',
   BORROWINGS: 'nomporejo_moco_borrowings_v1',
   SETTINGS: 'nomporejo_moco_settings_v1',
   DEMO_AUTH: 'nomporejo_moco_demo_admin_v1',

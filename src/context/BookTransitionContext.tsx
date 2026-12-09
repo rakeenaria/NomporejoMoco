@@ -3,9 +3,9 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -35,9 +35,8 @@ interface ActiveBookTransition {
   targetPath: string
   startRect: RectSnapshot
   startRot: RotationSnapshot
-  endRect: RectSnapshot | null
-  endDepthPx: number
-  phase: 'waiting-target' | 'priming' | 'flying'
+  targetEl: HTMLElement | null
+  targetRevealed: boolean
 }
 
 interface BookTransitionContextValue {
@@ -46,11 +45,12 @@ interface BookTransitionContextValue {
     sourceEl: HTMLElement | null,
     startRot?: RotationSnapshot
   ) => void
-  registerTargetRect: (bookId: number, rect: RectSnapshot, depthPx?: number) => void
-  isTransitioningBook: (bookId: number) => boolean
+  registerTargetElement: (bookId: number, el: HTMLElement | null) => void
+  isBookHiddenForTransition: (bookId: number) => boolean
+  isBookPausedForTransition: (bookId: number) => boolean
 }
 
-const FLIGHT_DURATION_MS = 560
+const FLIGHT_DURATION_MS = 580
 const FLIGHT_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 const BookTransitionContext = createContext<BookTransitionContextValue | null>(null)
@@ -65,24 +65,59 @@ function prefersReducedMotion(): boolean {
 
 function FlyingBookOverlay({
   transition,
+  onRevealTarget,
   onComplete,
 }: {
   transition: ActiveBookTransition
+  onRevealTarget: (token: number) => void
   onComplete: (token: number) => void
 }) {
   const [imgError, setImgError] = useState(false)
+  const moverRef = useRef<HTMLDivElement | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const pivotRef = useRef<HTMLDivElement | null>(null)
+  const veilRef = useRef<HTMLDivElement | null>(null)
+  const startedTokenRef = useRef<number | null>(null)
 
   useEffect(() => {
     setImgError(false)
   }, [transition.token])
 
-  const { book, startRect, startRot, endRect, endDepthPx, phase } = transition
-  const isFlying = phase === 'flying'
+  const startRectRef = useRef(transition.startRect)
+  const startRotRef = useRef(transition.startRot)
+  startRectRef.current = transition.startRect
+  startRotRef.current = transition.startRot
 
-  const baseRect = endRect ?? startRect
-  let outerTransform = 'translate3d(0px, 0px, 0px) scale(1, 1)'
+  const { token, targetEl } = transition
 
-  if (endRect && !isFlying) {
+  // Run synchronous FLIP measurement + Web Animations API flight before paint (zero freeze, zero jump)
+  useLayoutEffect(() => {
+    if (!targetEl || startedTokenRef.current === token) return
+
+    const startRect = startRectRef.current
+    const startRot = startRotRef.current
+    const moverEl = moverRef.current
+    const stageEl = stageRef.current
+    const pivotEl = pivotRef.current
+    if (!moverEl || !stageEl || !pivotEl) return
+
+    const endRect = targetEl.getBoundingClientRect()
+    if (endRect.width < 16 || endRect.height < 16) return
+
+    startedTokenRef.current = token
+    const depthRaw = window.getComputedStyle(targetEl).getPropertyValue('--book-d').trim()
+    const depthPx = Number.parseFloat(depthRaw) || 22
+
+    // Place overlay box at exact destination geometry
+    moverEl.style.left = `${endRect.left}px`
+    moverEl.style.top = `${endRect.top}px`
+    moverEl.style.width = `${endRect.width}px`
+    moverEl.style.height = `${endRect.height}px`
+
+    stageEl.style.setProperty('--book-w', `${endRect.width}px`)
+    stageEl.style.setProperty('--book-h', `${endRect.height}px`)
+    stageEl.style.setProperty('--book-d', `${depthPx}px`)
+
     const startCx = startRect.left + startRect.width / 2
     const startCy = startRect.top + startRect.height / 2
     const endCx = endRect.left + endRect.width / 2
@@ -91,59 +126,121 @@ function FlyingBookOverlay({
     const dy = startCy - endCy
     const sx = startRect.width / Math.max(1, endRect.width)
     const sy = startRect.height / Math.max(1, endRect.height)
-    outerTransform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`
-  }
 
-  const targetRotX = isFlying ? INITIAL_ROT_X : startRot.x
-  const targetRotY = isFlying ? INITIAL_ROT_Y : startRot.y
+    // Subtle upward arc at midpoint so the book glides naturally across the page
+    const arcLift = Math.min(28, Math.max(12, Math.hypot(dx, dy) * 0.06))
+    const midX = dx * 0.44
+    const midY = dy * 0.44 - arcLift
+    const midSx = sx + (1 - sx) * 0.62
+    const midSy = sy + (1 - sy) * 0.62
 
-  const bookCssVars = {
-    '--book-w': `${baseRect.width}px`,
-    '--book-h': `${baseRect.height}px`,
-    '--book-d': `${endRect ? endDepthPx : 18}px`,
-  } as CSSProperties
+    const moverAnim = moverEl.animate(
+      [
+        {
+          transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+        },
+        {
+          offset: 0.45,
+          transform: `translate3d(${midX.toFixed(2)}px, ${midY.toFixed(2)}px, 0px) scale(${midSx.toFixed(4)}, ${midSy.toFixed(4)})`,
+        },
+        {
+          transform: 'translate3d(0px, 0px, 0px) scale(1, 1)',
+        },
+      ],
+      {
+        duration: FLIGHT_DURATION_MS,
+        easing: FLIGHT_EASING,
+        fill: 'forwards',
+      }
+    )
+
+    const pivotAnim = pivotEl.animate(
+      [
+        { transform: `rotateX(${startRot.x.toFixed(2)}deg) rotateY(${startRot.y.toFixed(2)}deg)` },
+        { transform: `rotateX(${INITIAL_ROT_X.toFixed(2)}deg) rotateY(${INITIAL_ROT_Y.toFixed(2)}deg)` },
+      ],
+      {
+        duration: FLIGHT_DURATION_MS,
+        easing: FLIGHT_EASING,
+        fill: 'forwards',
+      }
+    )
+
+    const veilAnim = veilRef.current?.animate(
+      [{ opacity: 0.68 }, { opacity: 0 }],
+      {
+        duration: 340,
+        easing: 'ease-out',
+        fill: 'forwards',
+      }
+    )
+
+    let cancelled = false
+    let cleanupRaf = 0
+
+    const finishFlight = () => {
+      if (cancelled) return
+      // Reveal the real HeroBook3D underneath FIRST, then unmount overlay on next painted frame (zero flicker!)
+      onRevealTarget(token)
+      cleanupRaf = window.requestAnimationFrame(() => {
+        if (!cancelled) onComplete(token)
+      })
+    }
+
+    moverAnim.finished.then(finishFlight).catch(finishFlight)
+
+    return () => {
+      cancelled = true
+      window.cancelAnimationFrame(cleanupRaf)
+      moverAnim.cancel()
+      pivotAnim.cancel()
+      veilAnim?.cancel()
+    }
+  }, [token, targetEl, onRevealTarget, onComplete])
+
+  const { book, startRect, startRot } = transition
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
     >
+      {/* Soft paper crossfade veil behind the flying book */}
       <div
-        onTransitionEnd={(e) => {
-          if (e.target === e.currentTarget && e.propertyName === 'transform' && isFlying) {
-            onComplete(transition.token)
-          }
-        }}
+        ref={veilRef}
+        className="fixed inset-0 bg-[#F8F7F4]"
+        style={{ opacity: 0.68 }}
+      />
+
+      <div
+        ref={moverRef}
         style={{
           position: 'fixed',
-          left: `${baseRect.left}px`,
-          top: `${baseRect.top}px`,
-          width: `${baseRect.width}px`,
-          height: `${baseRect.height}px`,
+          left: `${startRect.left}px`,
+          top: `${startRect.top}px`,
+          width: `${startRect.width}px`,
+          height: `${startRect.height}px`,
           transformOrigin: 'center center',
-          transform: outerTransform,
-          transition: isFlying
-            ? `transform ${FLIGHT_DURATION_MS}ms ${FLIGHT_EASING}`
-            : 'none',
           willChange: 'transform',
         }}
       >
         <div
+          ref={stageRef}
           style={{
             width: '100%',
             height: '100%',
             perspective: '1500px',
             perspectiveOrigin: '50% 50%',
-            ...bookCssVars,
+            ['--book-w' as string]: `${startRect.width}px`,
+            ['--book-h' as string]: `${startRect.height}px`,
+            ['--book-d' as string]: '20px',
           }}
         >
           <div
+            ref={pivotRef}
             className="hero-book-pivot"
             style={{
-              transform: `rotateX(${targetRotX.toFixed(2)}deg) rotateY(${targetRotY.toFixed(2)}deg)`,
-              transition: isFlying
-                ? `transform ${FLIGHT_DURATION_MS}ms ${FLIGHT_EASING}`
-                : 'none',
+              transform: `rotateX(${startRot.x.toFixed(2)}deg) rotateY(${startRot.y.toFixed(2)}deg)`,
             }}
           >
             <Book3DModel
@@ -164,6 +261,12 @@ export function BookTransitionProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const tokenRef = useRef(0)
   const [activeTransition, setActiveTransition] = useState<ActiveBookTransition | null>(null)
+
+  const revealTarget = useCallback((token: number) => {
+    setActiveTransition((prev) =>
+      prev && prev.token === token ? { ...prev, targetRevealed: true } : prev
+    )
+  }, [])
 
   const completeTransition = useCallback((token: number) => {
     setActiveTransition((prev) => (prev && prev.token === token ? null : prev))
@@ -196,9 +299,8 @@ export function BookTransitionProvider({ children }: { children: ReactNode }) {
           height: rect.height,
         },
         startRot,
-        endRect: null,
-        endDepthPx: 20,
-        phase: 'waiting-target',
+        targetEl: null,
+        targetRevealed: false,
       })
 
       navigate(targetPath, {
@@ -211,82 +313,60 @@ export function BookTransitionProvider({ children }: { children: ReactNode }) {
     [navigate]
   )
 
-  const registerTargetRect = useCallback(
-    (bookId: number, rect: RectSnapshot, depthPx = 20) => {
-      if (rect.width < 16 || rect.height < 16) return
-      setActiveTransition((prev) => {
-        if (!prev || prev.book.id !== bookId || prev.phase !== 'waiting-target') return prev
-        return {
-          ...prev,
-          endRect: rect,
-          endDepthPx: depthPx,
-          phase: 'priming',
-        }
-      })
-    },
-    []
+  const registerTargetElement = useCallback((bookId: number, el: HTMLElement | null) => {
+    if (!el) return
+    setActiveTransition((prev) => {
+      if (!prev || prev.book.id !== bookId || prev.targetEl === el) return prev
+      return { ...prev, targetEl: el }
+    })
+  }, [])
+
+  const isBookHiddenForTransition = useCallback(
+    (bookId: number) =>
+      Boolean(
+        activeTransition &&
+          activeTransition.book.id === bookId &&
+          !activeTransition.targetRevealed
+      ),
+    [activeTransition]
   )
 
-  const isTransitioningBook = useCallback(
+  const isBookPausedForTransition = useCallback(
     (bookId: number) => Boolean(activeTransition && activeTransition.book.id === bookId),
     [activeTransition]
   )
 
-  // Orchestrate phase transitions and safety fallbacks
+  // Safety timeout if destination never mounts or animation never resolves
   useEffect(() => {
     if (!activeTransition) return
-    const { token, phase } = activeTransition
-
-    if (phase === 'waiting-target') {
-      const timeout = window.setTimeout(() => completeTransition(token), 380)
-      return () => window.clearTimeout(timeout)
-    }
-
-    if (phase === 'priming') {
-      let raf2 = 0
-      const raf1 = window.requestAnimationFrame(() => {
-        raf2 = window.requestAnimationFrame(() => {
-          setActiveTransition((prev) =>
-            prev && prev.token === token && prev.phase === 'priming'
-              ? { ...prev, phase: 'flying' }
-              : prev
-          )
-        })
-      })
-      return () => {
-        window.cancelAnimationFrame(raf1)
-        window.cancelAnimationFrame(raf2)
-      }
-    }
-
-    if (phase === 'flying') {
-      const fallback = window.setTimeout(
-        () => completeTransition(token),
-        FLIGHT_DURATION_MS + 120
-      )
-      return () => window.clearTimeout(fallback)
-    }
+    const { token, targetEl } = activeTransition
+    const ms = targetEl ? FLIGHT_DURATION_MS + 250 : 450
+    const timeout = window.setTimeout(() => completeTransition(token), ms)
+    return () => window.clearTimeout(timeout)
   }, [activeTransition, completeTransition])
 
   // Cancel cleanly if user navigates away mid-flight
   useEffect(() => {
     if (!activeTransition) return
-    if (
-      activeTransition.phase !== 'waiting-target' &&
-      location.pathname !== activeTransition.targetPath
-    ) {
+    if (activeTransition.targetEl && location.pathname !== activeTransition.targetPath) {
       setActiveTransition(null)
     }
   }, [activeTransition, location.pathname])
 
   return (
     <BookTransitionContext.Provider
-      value={{ startBookTransition, registerTargetRect, isTransitioningBook }}
+      value={{
+        startBookTransition,
+        registerTargetElement,
+        isBookHiddenForTransition,
+        isBookPausedForTransition,
+      }}
     >
       {children}
       {activeTransition && (
         <FlyingBookOverlay
           transition={activeTransition}
+          onRevealTarget={revealTarget}
           onComplete={completeTransition}
         />
       )}

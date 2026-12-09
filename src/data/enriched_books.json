@@ -48,6 +48,13 @@
     "cover_url": "/images/covers/book-7.jpg",
     "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/akhirnya-didi-tahu"
   },
+  "8": {
+    "author": "Tim Penulis Badan Bahasa",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2024,
+    "cover_url": "/images/covers/book-8.jpg",
+    "source_url": "https://ppid.perpusnas.go.id/assets/uploads/konten/pengadaan_barang_dan_jasa/tahap_pemilihan_2024/paket1/2.%20BA%20Penetapan%20HPS%20Pengadaan%20Bhn%20Bacaan%20Paket%201.pdf"
+  },
   "9": {
     "author": "Ana Falesthein",
     "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
@@ -255,8 +262,15 @@
     "author": "Efitri Widyatuti",
     "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
     "published_year": 2023,
-    "cover_url": "/images/covers/book-38.png",
+    "cover_url": "/images/covers/book-38.jpg",
     "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/bukan-kalah-atau-menang"
+  },
+  "39": {
+    "author": "Tim Penulis Badan Bahasa",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2024,
+    "cover_url": "/images/covers/book-39.jpg",
+    "source_url": "https://ppid.perpusnas.go.id/assets/uploads/konten/pengadaan_barang_dan_jasa/tahap_pemilihan_2024/paket1/2.%20BA%20Penetapan%20HPS%20Pengadaan%20Bhn%20Bacaan%20Paket%201.pdf"
   },
   "40": {
     "author": "Erminawati",
@@ -334,5 +348,355 @@
     "published_year": 2023,
     "cover_url": "/images/covers/book-50.jpg",
     "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/wobi-juga-bisa"
+  },
+  "51": {
+    "author": "Fatimah Zahra",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-51.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/cipi-si-ikan-cupang"
+  },
+  "52": {
+    "author": "RA Laksmi Manohara",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-52.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/cita-cita-anya"
+  },
+  "53": {
+    "author": "Wenny Oktavia",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-53.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/komik/cut-nyak-meutia-pahlawanku"
+  },
+  "54": {
+    "author": "Nindia Maya",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-54.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/damar-kurung-persahabatan"
+  },
+  "55": {
+    "author": "Laveta Pamela Rianas",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-55.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/komik/danau-laut-tador"
+  },
+  "56": {
+    "author": "Muhamad Sanjaya",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2021,
+    "cover_url": "/images/covers/book-56.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/komik/danis-sang-pemenang"
+  },
+  "57": {
+    "author": "Saptorini",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-57.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/daun-daun-istimewa"
+  },
+  "58": {
+    "author": "Esti Asmalia",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-58.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/tongkat-untuk-rori"
+  },
+  "59": {
+    "author": "Dwi Oktarina",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-59.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/dengar-laut-mengalun"
+  },
+  "60": {
+    "author": "Novel Meilanie",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-60.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/dengar-suara-apa-itu"
+  },
+  "61": {
+    "author": "Zulfa Adiputri",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-61.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/di-hati-riri"
+  },
+  "62": {
+    "author": "Esti Asmalia",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-62.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/kinar-teruslah-bersinar"
+  },
+  "63": {
+    "author": "Gagas Setyabrata",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-63.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/di-mana-rumah-lutung"
+  },
+  "64": {
+    "author": "Fajriatun Nurhidayati",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-64.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/permainan-pohon-besar"
+  },
+  "65": {
+    "author": "Fajriatun Nurhidayati",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-65.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/balap-perahu"
+  },
+  "66": {
+    "author": "Elis Siti Mariam",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-66.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/dung-trek-trek-dung"
+  },
+  "67": {
+    "author": "Fauziah Rachmawati",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-67.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/tidurlah-yoyo"
+  },
+  "68": {
+    "author": "Fitri Restiana",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-68.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/puk-puk-si-kapuk"
+  },
+  "69": {
+    "author": "Fransisca Emilia",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-69.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/berapa-banyak"
+  },
+  "70": {
+    "author": "Dewi Cholidatul",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2019,
+    "cover_url": "/images/covers/book-70.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/festival-cap-go-meh-di-kota-seribu-kelenteng"
+  },
+  "71": {
+    "author": "Yovita Siswati",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2020,
+    "cover_url": "/images/covers/book-71.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/festival-persahabatan"
+  },
+  "72": {
+    "author": "Nouf Zahrah Anastasia",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-72.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/film-untuk-lala"
+  },
+  "73": {
+    "author": "Wenny Oktavia",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-73.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/fokus-fokus-lempar"
+  },
+  "74": {
+    "author": "Grace Marina Sophia",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-74.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/bermain-sapintrong-yuk"
+  },
+  "75": {
+    "author": "Zulfa Adiputri",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-75.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/gara-gara-ole"
+  },
+  "76": {
+    "author": "Ira Diana",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-76.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/hore-kukatakan-ideku"
+  },
+  "77": {
+    "author": "Grace Marina Sophia",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-77.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/kabayan-jadi-robot"
+  },
+  "78": {
+    "author": "Henny Widyaning Fatmasari",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-78.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/braile/festival-padang-bulan"
+  },
+  "79": {
+    "author": "Oky E. Noorsari",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-79.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/hari-seru-gebi"
+  },
+  "80": {
+    "author": "Khasnau Saifira",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-80.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/biji-jambu-mete"
+  },
+  "81": {
+    "author": "Lia Herliana",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-81.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/inikah-rasanya"
+  },
+  "82": {
+    "author": "Suyitman",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-82.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/hobi-baru"
+  },
+  "83": {
+    "author": "Ruslan Ajileo",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-83.jpg",
+    "source_url": "https://bintangpusnas.perpusnas.go.id/konten/BKYL39NX31/bara-si-kaki-ajaib"
+  },
+  "84": {
+    "author": "Lina Herlina",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-84.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/tap-tap-tap"
+  },
+  "85": {
+    "author": "Salma Intifada",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-85.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/jangan-dekat-dekat"
+  },
+  "86": {
+    "author": "Yeni Yulianti",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2021,
+    "cover_url": "/images/covers/book-86.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/komik/jeruk-sambas-maklong"
+  },
+  "87": {
+    "author": "Lutfia Khoirunisa",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-87.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/seperti-apa-warnanya"
+  },
+  "88": {
+    "author": "Ina Inong",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-88.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/kaki-emas"
+  },
+  "89": {
+    "author": "Lydia Angela",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-89.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/suara-misterius-dari-rumah-tua"
+  },
+  "90": {
+    "author": "Muhammad Fauzi",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-90.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/lani-si-pemberani"
+  },
+  "91": {
+    "author": "Pratiwi Ambarwati",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-91.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/kapal-kapten-alka"
+  },
+  "92": {
+    "author": "Widya Ross",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-92.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/kau-sedang-apa-lala"
+  },
+  "93": {
+    "author": "Dzulqornain Ramadiansyah",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2021,
+    "cover_url": "/images/covers/book-93.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/komik/kawanku-anak-badui"
+  },
+  "94": {
+    "author": "Muhammad Hilmy An Nabhany",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-94.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/petualangan-di-gedung-aneh"
+  },
+  "95": {
+    "author": "Mutiara",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2021,
+    "cover_url": "/images/covers/book-95.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/komik/kemal-dan-jejak-tradisi-yang-hilang"
+  },
+  "96": {
+    "author": "Tika Kid",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-96.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/sarang-dudu"
+  },
+  "97": {
+    "author": "Jessica Putri Elizabeth",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-97.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/petualang-antariksa"
+  },
+  "98": {
+    "author": "Nila Cynthia Dewi",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2023,
+    "cover_url": "/images/covers/book-98.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/keajaiban-di-langit"
+  },
+  "99": {
+    "author": "Nindia Maya",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-99.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/motor-bambu-ranu"
+  },
+  "100": {
+    "author": "Sabir",
+    "publisher": "Badan Pengembangan dan Pembinaan Bahasa, Kemendikbudristek",
+    "published_year": 2022,
+    "cover_url": "/images/covers/book-100.jpg",
+    "source_url": "https://budi.kemendikdasmen.go.id/baca/digital/mawar-melati-semuanya-indah"
   }
 }
