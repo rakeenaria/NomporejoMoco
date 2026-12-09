@@ -1,8 +1,10 @@
-import { useState, type MouseEvent } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { BookCover } from './BookCover'
 import { BookStatusBadge } from './StatusBadge'
+import { useBookTransition } from '../context/BookTransitionContext'
 import type { Book } from '../types/library'
+import { getBookDetailPath } from '../utils/formatters'
 
 const SPINE_BY_ID: Record<number, string> = {
   1: '#154D38',
@@ -46,11 +48,33 @@ export function FeaturedBookCard({
   className = '',
   onClick,
 }: FeaturedBookCardProps) {
+  const { startBookTransition } = useBookTransition()
+  const coverRef = useRef<HTMLDivElement | null>(null)
   const [hovered, setHovered] = useState(false)
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 })
 
   const spineColor =
     SPINE_BY_ID[book.id] || SPINE_BY_CATEGORY[book.category] || '#001743'
+
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(e)
+    if (
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey
+    ) {
+      return
+    }
+    e.preventDefault()
+    startBookTransition(
+      book,
+      coverRef.current,
+      interactive3D && hovered ? { x: tilt.rx, y: tilt.ry } : { x: 0, y: 0 }
+    )
+  }
 
   const handleMouseEnter = () => {
     if (!interactive3D) return
@@ -83,9 +107,9 @@ export function FeaturedBookCard({
 
   return (
     <Link
-      to={`/buku/${book.id}`}
+      to={getBookDetailPath(book)}
       draggable={false}
-      onClick={onClick}
+      onClick={handleLinkClick}
       onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -93,7 +117,7 @@ export function FeaturedBookCard({
     >
       {interactive3D ? (
         /* 3D Book Stage — flat at rest, extrudes physical book thickness on hover */
-        <div className="relative w-full" style={{ perspective: '1050px' }}>
+        <div ref={coverRef} className="relative w-full" style={{ perspective: '1050px' }}>
           {/* Soft floor/depth shadow that deepens as the book lifts */}
           <div
             aria-hidden="true"
@@ -199,7 +223,7 @@ export function FeaturedBookCard({
         </div>
       ) : (
         /* Flat Catalog Variant — identical book appearance, without 3D hover lift/tilt */
-        <div className="relative w-full">
+        <div ref={coverRef} className="relative w-full">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-3 -bottom-1.5 h-5 rounded-full bg-[#001743]/16 blur-md transition-opacity duration-200 group-hover:opacity-80 opacity-50"

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   BookOpen,
@@ -23,6 +23,7 @@ import { Pagination } from '../components/Pagination'
 import SideRays from '../components/SideRays'
 import { BookStatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
+import { useBookTransition } from '../context/BookTransitionContext'
 import {
   getBooks,
   getFeaturedBooks,
@@ -38,6 +39,7 @@ import {
   type LibrarySettings,
   type LibraryStats,
 } from '../types/library'
+import { getBookDetailPath } from '../utils/formatters'
 
 function getFeaturedPerView(width: number): number {
   if (width >= 1024) return 5
@@ -47,7 +49,11 @@ function getFeaturedPerView(width: number): number {
 
 export function PublicCatalogPage() {
   const { admin } = useAuth()
+  const { startBookTransition } = useBookTransition()
+  const location = useLocation()
   const catalogRef = useRef<HTMLElement | null>(null)
+  const handledHashKeyRef = useRef<string | null>(null)
+  const [metadataLoaded, setMetadataLoaded] = useState(false)
 
   const [featuredPerView, setFeaturedPerView] = useState(() =>
     typeof window !== 'undefined' ? getFeaturedPerView(window.innerWidth) : 5
@@ -88,12 +94,33 @@ export function PublicCatalogPage() {
       getLibraryStats(false),
       getFeaturedBooks(),
       getSettings(),
-    ]).then(([statsRes, featuredRes, settingsRes]) => {
-      setStats(statsRes)
-      setFeatured(featuredRes)
-      setSettings(settingsRes)
-    })
+    ])
+      .then(([statsRes, featuredRes, settingsRes]) => {
+        setStats(statsRes)
+        setFeatured(featuredRes)
+        setSettings(settingsRes)
+      })
+      .finally(() => {
+        setMetadataLoaded(true)
+      })
   }, [])
+
+  // Smoothly scroll to hash target (e.g. /#katalog from BookDetailPage navbar) once sections mount
+  useEffect(() => {
+    if (!location.hash || !metadataLoaded) return
+    const hashKey = `${location.key}:${location.hash}`
+    if (handledHashKeyRef.current === hashKey) return
+
+    const targetId = location.hash.slice(1)
+    const targetEl = document.getElementById(targetId)
+    if (!targetEl) return
+
+    handledHashKeyRef.current = hashKey
+    const rafId = window.requestAnimationFrame(() => {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+    return () => window.cancelAnimationFrame(rafId)
+  }, [location.hash, location.key, metadataLoaded])
 
   // Load paginated books
   useEffect(() => {
@@ -137,6 +164,14 @@ export function PublicCatalogPage() {
 
   const scrollToCatalog = () => {
     catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const handleListBookClick = (e: MouseEvent<HTMLAnchorElement>, book: Book) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    const coverEl =
+      e.currentTarget.closest('tr')?.querySelector<HTMLElement>('[data-book-cover]') ?? null
+    startBookTransition(book, coverEl)
   }
 
   const categoryCountMap = new Map(stats?.categories.map((c) => [c.name, c.count]) || [])
@@ -244,8 +279,8 @@ export function PublicCatalogPage() {
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-9 lg:px-8 lg:py-8">
           <div className="my-auto grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Left Column: Headline & Pill Search */}
-            <div className="lg:col-span-7">
-              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.35rem] leading-[1.18]">
+            <div className="flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-left">
+              <h1 className="font-display text-[clamp(2.25rem,9.8vw,3rem)] font-bold tracking-tight text-white sm:text-5xl lg:text-[3.35rem] leading-[1.15]">
                 <span className="block">Jendela Literasi</span>
                 <span className="block">&amp; Katalog Digital</span>
                 <span className="block">
@@ -265,7 +300,7 @@ export function PublicCatalogPage() {
                   e.preventDefault()
                   scrollToCatalog()
                 }}
-                className="mt-8 flex max-w-lg items-center gap-1.5 rounded-full bg-white p-1 pl-3.5 shadow-md ring-1 ring-white/15 focus-within:ring-2 focus-within:ring-sky-400"
+                className="mt-8 flex w-full max-w-lg items-center gap-1.5 rounded-full bg-white p-1 pl-3.5 shadow-md ring-1 ring-white/15 focus-within:ring-2 focus-within:ring-sky-400"
               >
                 <Search className="h-4 w-4 shrink-0 text-slate-400" />
                 <input
@@ -294,7 +329,7 @@ export function PublicCatalogPage() {
               </form>
 
               {/* Inline Stats Summary */}
-              <p className="mt-4 pl-1 text-xs sm:text-sm text-blue-100/75">
+              <p className="mt-4 lg:pl-1 text-xs sm:text-sm text-blue-100/75">
                 <span className="font-semibold text-white">
                   {(stats?.totalBooks ?? 1000).toLocaleString('id-ID')}
                 </span>{' '}
@@ -320,7 +355,7 @@ export function PublicCatalogPage() {
 
       {/* Featured Books Section — 10 Books Button-Controlled Slider (No Overflow Clipping) */}
       {featuredShowcase.length > 0 && (
-        <section id="unggulan" className="mx-auto w-full max-w-7xl px-4 pt-9 sm:px-6 lg:px-8">
+        <section id="unggulan" className="scroll-mt-16 mx-auto w-full max-w-7xl px-4 pt-9 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
@@ -377,7 +412,7 @@ export function PublicCatalogPage() {
       <section
         id="katalog"
         ref={catalogRef}
-        className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 flex-1"
+        className="scroll-mt-16 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 flex-1"
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
@@ -432,91 +467,107 @@ export function PublicCatalogPage() {
           </div>
         </div>
 
-        {/* Filter Toolbar */}
-        <div className="mb-2.5 rounded-xl bg-white px-3 py-2.5 shadow-xs ring-1 ring-slate-200/80">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-12">
-            <div className="relative lg:col-span-5">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Filter judul, penulis, atau No. Inventaris..."
-                className="h-8.5 w-full rounded-full border border-slate-200 bg-slate-50/70 pl-8.5 pr-7 text-xs sm:text-[13px] focus:border-[#0077D7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => setSearchInput('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            <div className="lg:col-span-2">
-              <select
-                value={shelfCode}
-                onChange={(e) => {
-                  setShelfCode(e.target.value)
-                  setPage(1)
-                }}
-                aria-label="Filter rak"
-                className="h-8.5 w-full rounded-full border border-slate-200 bg-white px-2.5 text-xs sm:text-[13px] text-slate-700 focus:border-[#0077D7] focus:outline-none"
-              >
-                <option value="all">Semua Rak</option>
-                {SHELF_OPTIONS.map((s) => (
-                  <option key={s.shelf_code} value={s.shelf_code}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="lg:col-span-2">
-              <select
-                value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value as 'all' | BookStatus)
-                  setPage(1)
-                }}
-                aria-label="Filter status ketersediaan"
-                className="h-8.5 w-full rounded-full border border-slate-200 bg-white px-2.5 text-xs sm:text-[13px] text-slate-700 focus:border-[#0077D7] focus:outline-none"
-              >
-                <option value="all">Semua Status</option>
-                <option value="available">Tersedia</option>
-                <option value="borrowed">Sedang Dipinjam</option>
-              </select>
-            </div>
-
-            <div className="lg:col-span-3 flex gap-2">
-              <select
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value as BookSortOption)
-                  setPage(1)
-                }}
-                aria-label="Urutkan buku"
-                className="h-8.5 flex-1 rounded-full border border-slate-200 bg-white px-2.5 text-xs sm:text-[13px] text-slate-700 focus:border-[#0077D7] focus:outline-none"
-              >
-                <option value="id_asc">Urut: No. Inventaris</option>
-                <option value="title_asc">Urut: Judul A – Z</option>
-                <option value="title_desc">Urut: Judul Z – A</option>
-                <option value="newest">Urut: Terbaru Ditambahkan</option>
-              </select>
+        {/* Filter Toolbar — Max 2 rows on mobile/tablet, 1 row on desktop */}
+        <div className="mb-2.5 rounded-md bg-white px-2.5 sm:px-3 py-2.5 shadow-xs ring-1 ring-slate-200/80">
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-12">
+            <div className="flex items-center gap-1.5 lg:col-span-5">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Filter judul, penulis, atau No. Inventaris..."
+                  className="h-8.5 w-full rounded-full border border-slate-200 bg-slate-50/70 pl-8.5 pr-7 text-xs sm:text-[13px] focus:border-[#0077D7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                />
+                {searchInput && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchInput('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
 
               {hasActiveFilter && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex h-8.5 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+                  className="inline-flex lg:hidden h-8.5 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
                   title="Reset semua filter"
                 >
                   <X className="h-3.5 w-3.5" />
                   Reset
                 </button>
               )}
+            </div>
+
+            <div className="grid grid-cols-[0.88fr_1.08fr_1.18fr] gap-1.5 sm:gap-2 lg:contents">
+              <div className="min-w-0 lg:col-span-2">
+                <select
+                  value={shelfCode}
+                  onChange={(e) => {
+                    setShelfCode(e.target.value)
+                    setPage(1)
+                  }}
+                  aria-label="Filter rak"
+                  className="h-8.5 w-full min-w-0 truncate rounded-full border border-slate-200 bg-white px-1.5 sm:px-2.5 text-[11px] sm:text-xs lg:text-[13px] text-slate-700 focus:border-[#0077D7] focus:outline-none"
+                >
+                  <option value="all">Semua Rak</option>
+                  {SHELF_OPTIONS.map((s) => (
+                    <option key={s.shelf_code} value={s.shelf_code}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="min-w-0 lg:col-span-2">
+                <select
+                  value={status}
+                  onChange={(e) => {
+                    setStatus(e.target.value as 'all' | BookStatus)
+                    setPage(1)
+                  }}
+                  aria-label="Filter status ketersediaan"
+                  className="h-8.5 w-full min-w-0 truncate rounded-full border border-slate-200 bg-white px-1.5 sm:px-2.5 text-[11px] sm:text-xs lg:text-[13px] text-slate-700 focus:border-[#0077D7] focus:outline-none"
+                >
+                  <option value="all">Semua Status</option>
+                  <option value="available">Tersedia</option>
+                  <option value="borrowed">Sedang Dipinjam</option>
+                </select>
+              </div>
+
+              <div className="min-w-0 lg:col-span-3 flex gap-2">
+                <select
+                  value={sort}
+                  onChange={(e) => {
+                    setSort(e.target.value as BookSortOption)
+                    setPage(1)
+                  }}
+                  aria-label="Urutkan buku"
+                  className="h-8.5 w-full min-w-0 flex-1 truncate rounded-full border border-slate-200 bg-white px-1.5 sm:px-2.5 text-[11px] sm:text-xs lg:text-[13px] text-slate-700 focus:border-[#0077D7] focus:outline-none"
+                >
+                  <option value="id_asc">Urut: No. Inventaris</option>
+                  <option value="title_asc">Urut: Judul A – Z</option>
+                  <option value="title_desc">Urut: Judul Z – A</option>
+                  <option value="newest">Urut: Terbaru Ditambahkan</option>
+                </select>
+
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="hidden lg:inline-flex h-8.5 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+                    title="Reset semua filter"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Reset
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -617,14 +668,17 @@ export function PublicCatalogPage() {
                     <tr key={book.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <BookCover
-                            book={book}
-                            size="sm"
-                            className="h-12 w-9 shrink-0 rounded"
-                          />
+                          <div data-book-cover className="h-12 w-9 shrink-0">
+                            <BookCover
+                              book={book}
+                              size="sm"
+                              className="h-full w-full rounded"
+                            />
+                          </div>
                           <div className="min-w-0">
                             <Link
-                              to={`/buku/${book.id}`}
+                              to={getBookDetailPath(book)}
+                              onClick={(e) => handleListBookClick(e, book)}
                               className="font-semibold text-slate-900 hover:text-[#0077D7] line-clamp-1"
                             >
                               {book.title}
@@ -649,7 +703,8 @@ export function PublicCatalogPage() {
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <Link
-                          to={`/buku/${book.id}`}
+                          to={getBookDetailPath(book)}
+                          onClick={(e) => handleListBookClick(e, book)}
                           className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#001743] hover:bg-slate-50"
                         >
                           Detail
@@ -680,7 +735,7 @@ export function PublicCatalogPage() {
       </section>
 
       {/* About Section */}
-      <section id="tentang" className="border-t border-slate-200 bg-white">
+      <section id="tentang" className="scroll-mt-16 border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">

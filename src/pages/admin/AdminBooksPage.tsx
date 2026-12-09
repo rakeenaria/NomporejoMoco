@@ -25,7 +25,7 @@ import {
   type BookSortOption,
   type BookStatus,
 } from '../../types/library'
-import { exportBooksToCsv } from '../../utils/formatters'
+import { exportBooksToCsv, getBookDetailPath } from '../../utils/formatters'
 
 export function AdminBooksPage() {
   const { showToast } = useToast()
@@ -325,7 +325,7 @@ export function AdminBooksPage() {
                         <BookCover book={book} size="sm" className="h-12 w-9 shrink-0 rounded" />
                         <div className="min-w-0 max-w-xs">
                           <Link
-                            to={`/buku/${book.id}`}
+                            to={getBookDetailPath(book)}
                             className="font-semibold text-slate-900 hover:text-[#0077D7] line-clamp-1"
                           >
                             {book.title}
@@ -354,7 +354,7 @@ export function AdminBooksPage() {
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         <Link
-                          to={`/buku/${book.id}`}
+                          to={getBookDetailPath(book)}
                           className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-[#001743]"
                           title="Lihat detail"
                         >
@@ -399,7 +399,7 @@ export function AdminBooksPage() {
               key={book.id}
               className="flex flex-col rounded-2xl bg-white p-3 shadow-xs ring-1 ring-slate-200/80"
             >
-              <Link to={`/buku/${book.id}`} className="aspect-[3/4] w-full overflow-hidden rounded-xl">
+              <Link to={getBookDetailPath(book)} className="aspect-[3/4] w-full overflow-hidden rounded-xl">
                 <BookCover book={book} className="h-full w-full" />
               </Link>
               <div className="mt-3 flex-1 flex flex-col">

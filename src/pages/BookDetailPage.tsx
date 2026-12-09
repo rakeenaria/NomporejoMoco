@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   BookOpen,
@@ -14,31 +14,87 @@ import {
   Tag,
   User,
 } from 'lucide-react'
-import { BookCover } from '../components/BookCover'
+import { FeaturedBookCard } from '../components/FeaturedBookCard'
+import { HeroBook3D } from '../components/HeroBook3D'
 import { BookStatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
+import { useBookTransition } from '../context/BookTransitionContext'
 import { getBookById, getRelatedBooks, getSettings } from '../services/libraryService'
 import type { Book, LibrarySettings } from '../types/library'
+import { buildBookSlug, getBookDetailPath, parseBookIdFromSlug } from '../utils/formatters'
+
+interface BookDetailLocationState {
+  book?: Book
+  fromBookTransition?: boolean
+}
 
 export function BookDetailPage() {
-  const { id } = useParams<{ id: string }>()
+  const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
   const { admin } = useAuth()
+  const { isTransitioningBook, registerTargetRect } = useBookTransition()
+  const numericId = parseBookIdFromSlug(slug)
 
-  const [book, setBook] = useState<Book | null>(null)
+  const routeState = location.state as BookDetailLocationState | null
+  const preloadedBook =
+    routeState?.book && routeState.book.id === numericId ? routeState.book : null
+
+  const bookAnchorRef = useRef<HTMLDivElement | null>(null)
+  const [book, setBook] = useState<Book | null>(preloadedBook)
   const [related, setRelated] = useState<Book[]>([])
   const [settings, setSettings] = useState<LibrarySettings | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!preloadedBook)
+
+  const activeBook = book?.id === numericId ? book : preloadedBook
+  const activeBookId = activeBook?.id ?? null
+  const isTransitioning = activeBookId ? isTransitioningBook(activeBookId) : false
+  const heroBooks = useMemo(() => (activeBook ? [activeBook] : []), [activeBook])
+
+  // Snap scroll to top once per book navigation before paint
+  useLayoutEffect(() => {
+    if (!numericId) return
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [numericId])
+
+  // Report destination 3D anchor rect for the Home -> Detail flight transition
+  useLayoutEffect(() => {
+    if (!activeBookId || !isTransitioning || !bookAnchorRef.current) return
+    const el = bookAnchorRef.current
+    const rect = el.getBoundingClientRect()
+    const depthRaw = window.getComputedStyle(el).getPropertyValue('--book-d').trim()
+    const depthPx = Number.parseFloat(depthRaw) || 20
+    registerTargetRect(
+      activeBookId,
+      {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      },
+      depthPx
+    )
+  }, [activeBookId, isTransitioning, registerTargetRect])
 
   useEffect(() => {
-    const numericId = Number(id)
-    if (!numericId || Number.isNaN(numericId)) {
+    if (!numericId) {
+      setBook(null)
+      setRelated([])
       setLoading(false)
       return
     }
 
     let cancelled = false
-    setLoading(true)
+    const hasPreloaded = Boolean(preloadedBook && preloadedBook.id === numericId)
+    if (hasPreloaded && preloadedBook) {
+      setBook(preloadedBook)
+      setLoading(false)
+    } else {
+      setLoading(true)
+      setBook(null)
+    }
+    setRelated([])
+
     Promise.all([getBookById(numericId), getSettings()])
       .then(async ([found, cfg]) => {
         if (cancelled) return
@@ -56,9 +112,17 @@ export function BookDetailPage() {
     return () => {
       cancelled = true
     }
-  }, [id])
+  }, [numericId, preloadedBook])
 
-  if (loading) {
+  useEffect(() => {
+    if (!activeBook || activeBook.id !== numericId) return
+    const canonicalSlug = buildBookSlug(activeBook)
+    if (slug !== canonicalSlug) {
+      navigate(getBookDetailPath(activeBook), { replace: true, state: location.state })
+    }
+  }, [activeBook, numericId, slug, navigate, location.state])
+
+  if (loading && !activeBook) {
     return (
       <div className="min-h-screen bg-[#F8F7F4] py-12 px-4">
         <div className="mx-auto max-w-5xl rounded-3xl bg-white p-8 shadow-xs ring-1 ring-slate-200 animate-pulse">
@@ -75,17 +139,17 @@ export function BookDetailPage() {
     )
   }
 
-  if (!book) {
+  if (!activeBook) {
     return (
       <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center p-4">
         <div className="max-w-md w-full rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
           <BookOpen className="mx-auto h-12 w-12 text-slate-300" />
           <h1 className="mt-4 text-xl font-bold text-slate-900">Buku tidak ditemukan</h1>
           <p className="mt-2 text-sm text-slate-500">
-            Data buku yang Anda cari mungkin telah dihapus atau nomor ID tidak valid.
+            Data buku yang Anda cari mungkin telah dihapus atau tautan buku tidak valid.
           </p>
           <Link
-            to="/"
+            to="/#katalog"
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#001743] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0A255C]"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -115,60 +179,69 @@ export function BookDetailPage() {
             <span className="font-bold text-[#001743] text-sm sm:text-base">Nomporejo Moco</span>
           </Link>
 
-          {admin ? (
+          <div className="flex items-center gap-3">
             <Link
-              to={`/admin/buku/${book.id}/edit`}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#001743] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#0A255C]"
-            >
-              <Edit3 className="h-4 w-4" />
-              Edit Buku
-            </Link>
-          ) : (
-            <Link
-              to="/"
-              className="text-xs sm:text-sm font-semibold text-[#0077D7] hover:text-[#001743]"
+              to="/#katalog"
+              className="text-xs sm:text-sm font-semibold text-[#0077D7] hover:text-[#001743] transition-colors"
             >
               Katalog
             </Link>
-          )}
+            {admin && (
+              <Link
+                to={`/admin/buku/${activeBook.id}/edit`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#001743] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#0A255C]"
+              >
+                <Edit3 className="h-4 w-4" />
+                <span className="hidden sm:inline">Edit Buku</span>
+              </Link>
+            )}
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         {/* Main Detail Card */}
-        <div className="rounded-3xl bg-white p-6 sm:p-8 shadow-xs ring-1 ring-slate-200/80">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-            {/* Cover */}
-            <div className="md:col-span-4">
-              <div className="mx-auto max-w-[260px] md:max-w-none aspect-[3/4] rounded-2xl overflow-hidden shadow-md">
-                <BookCover book={book} size="lg" className="h-full w-full" />
-              </div>
+        <div className="rounded-lg bg-white p-6 sm:p-8 shadow-xs ring-1 ring-slate-200/80">
+          <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
+            {/* Interactive 3D Hero Book Display */}
+            <div className="md:col-span-5 flex items-center justify-center">
+              <HeroBook3D
+                books={heroBooks}
+                variant="detail"
+                showControls={false}
+                hideBook={isTransitioning}
+                pauseAnimation={isTransitioning}
+                bookAnchorRef={bookAnchorRef}
+              />
             </div>
 
             {/* Info */}
-            <div className="md:col-span-8 flex flex-col">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <BookStatusBadge status={book.status} />
-                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-0.5 text-xs font-semibold text-[#0077D7]">
+            <div
+              key={activeBook.id}
+              className="detail-content-enter md:col-span-7 flex flex-col"
+            >
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-[#001743]">
+                {activeBook.title}
+              </h1>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                <BookStatusBadge status={activeBook.status} />
+                <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-3 py-0.5 text-xs font-semibold text-[#0077D7]">
                   <Tag className="h-3 w-3" />
-                  {book.category}
+                  {activeBook.category}
                 </span>
-                <span className="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-mono font-medium text-slate-600">
-                  {book.inventory_no}
+                <span className="rounded-md bg-slate-100 px-3 py-0.5 text-xs font-mono font-medium text-slate-600">
+                  {activeBook.inventory_no}
                 </span>
               </div>
 
-              <h1 className="mt-4 font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-[#001743]">
-                {book.title}
-              </h1>
-
-              <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-600">
-                {book.description ||
+              <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">
+                {activeBook.description ||
                   'Koleksi Bahan Bacaan Bermutu bantuan Perpustakaan Nasional RI Tahun 2024 yang tersedia di Perpustakaan Desa Nomporejo.'}
               </p>
 
               {/* Metadata Grid */}
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 rounded-2xl bg-[#F8F7F4] p-5 ring-1 ring-slate-200/70">
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 rounded-lg bg-[#F8F7F4] p-5 ring-1 ring-slate-200/70">
                 <div className="flex items-start gap-3">
                   <Hash className="h-4 w-4 text-[#0077D7] mt-0.5 shrink-0" />
                   <div>
@@ -176,7 +249,7 @@ export function BookDetailPage() {
                       No. Inventaris
                     </p>
                     <p className="text-sm font-bold text-slate-900 font-mono">
-                      {book.inventory_no}
+                      {activeBook.inventory_no}
                     </p>
                   </div>
                 </div>
@@ -187,7 +260,7 @@ export function BookDetailPage() {
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       Penulis
                     </p>
-                    <p className="text-sm font-semibold text-slate-900">{book.author}</p>
+                    <p className="text-sm font-semibold text-slate-900">{activeBook.author}</p>
                   </div>
                 </div>
 
@@ -197,7 +270,7 @@ export function BookDetailPage() {
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       Penerbit
                     </p>
-                    <p className="text-sm font-semibold text-slate-900">{book.publisher}</p>
+                    <p className="text-sm font-semibold text-slate-900">{activeBook.publisher}</p>
                   </div>
                 </div>
 
@@ -207,7 +280,9 @@ export function BookDetailPage() {
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       Tahun Terbit
                     </p>
-                    <p className="text-sm font-semibold text-slate-900">{book.published_year}</p>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {activeBook.published_year}
+                    </p>
                   </div>
                 </div>
 
@@ -218,7 +293,7 @@ export function BookDetailPage() {
                       Lokasi Rak / Kardus
                     </p>
                     <p className="text-sm font-semibold text-slate-900">
-                      {book.shelf_code} ({book.box_group})
+                      {activeBook.shelf_code} ({activeBook.box_group})
                     </p>
                   </div>
                 </div>
@@ -230,7 +305,7 @@ export function BookDetailPage() {
                       Jumlah Eksemplar
                     </p>
                     <p className="text-sm font-semibold text-slate-900">
-                      {book.quantity} Eksemplar
+                      {activeBook.quantity} Eksemplar
                     </p>
                   </div>
                 </div>
@@ -241,15 +316,15 @@ export function BookDetailPage() {
                 {admin ? (
                   <>
                     <Link
-                      to={`/admin/buku/${book.id}/edit`}
+                      to={`/admin/buku/${activeBook.id}/edit`}
                       className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#001743] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0A255C] transition-colors"
                     >
                       <Edit3 className="h-4 w-4" />
                       Edit Data Buku
                     </Link>
-                    {book.status === 'available' && (
+                    {activeBook.status === 'available' && (
                       <Link
-                        to={`/admin/peminjaman?bookId=${book.id}`}
+                        to={`/admin/peminjaman?bookId=${activeBook.id}`}
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-semibold text-[#0077D7] hover:bg-blue-100 transition-colors"
                       >
                         <HandHelping className="h-4 w-4" />
@@ -258,16 +333,16 @@ export function BookDetailPage() {
                     )}
                   </>
                 ) : (
-                  <div className="w-full rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-sm text-slate-700">
+                  <div className="w-full rounded-lg border border-blue-100 bg-blue-50/70 p-4 text-sm text-slate-700">
                     <p className="font-bold text-[#001743]">
-                      {book.status === 'available'
+                      {activeBook.status === 'available'
                         ? 'Buku ini tersedia untuk dipinjam gratis di Perpustakaan Desa!'
                         : 'Buku ini sedang dipinjam warga lain.'}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
                       <span className="inline-flex items-center gap-1.5">
                         <MapPin className="h-3.5 w-3.5 text-[#0077D7]" />
-                        Ambil di <strong>{book.shelf_code}</strong> ({book.box_group})
+                        Ambil di <strong>{activeBook.shelf_code}</strong> ({activeBook.box_group})
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5 text-[#0077D7]" />
@@ -281,32 +356,15 @@ export function BookDetailPage() {
           </div>
         </div>
 
-        {/* Related Books */}
+        {/* Related Books — matches Catalog card style with 3D hover, title & availability */}
         {related.length > 0 && (
-          <section className="mt-10">
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-[#001743] mb-4">
-              Buku Lain di Kategori {book.category}
+          <section className="mt-30 border-t border-slate-200 pt-10">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-[#001743] mb-6">
+              Buku Lain di Kategori {activeBook.category}
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4">
               {related.map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/buku/${item.id}`}
-                  className="group flex flex-col rounded-2xl bg-white p-3 shadow-xs ring-1 ring-slate-200/80 hover:shadow-md hover:ring-blue-300 transition-all"
-                >
-                  <div className="aspect-[3/4] w-full overflow-hidden rounded-xl">
-                    <BookCover
-                      book={item}
-                      className="h-full w-full group-hover:scale-[1.03] transition-transform duration-300"
-                    />
-                  </div>
-                  <h3 className="mt-3 text-sm font-bold text-slate-900 line-clamp-2 group-hover:text-[#0077D7]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-auto pt-1.5 text-xs font-mono text-slate-400">
-                    {item.inventory_no}
-                  </p>
-                </Link>
+                <FeaturedBookCard key={item.id} book={item} />
               ))}
             </div>
           </section>

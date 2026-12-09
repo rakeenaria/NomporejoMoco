@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AdminLayout } from './components/AdminLayout'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { BookTransitionProvider } from './context/BookTransitionContext'
 import { ToastProvider } from './context/ToastContext'
 import { BookDetailPage } from './pages/BookDetailPage'
 import { LoginPage } from './pages/LoginPage'
@@ -34,24 +35,26 @@ export function App() {
     <AuthProvider>
       <ToastProvider>
         <BrowserRouter>
-          <Routes>
-            {/* Public Routes */}
-            <Route path="/" element={<PublicCatalogPage />} />
-            <Route path="/buku/:id" element={<BookDetailPage />} />
-            <Route path="/login" element={<LoginPage />} />
+          <BookTransitionProvider>
+            <Routes>
+              {/* Public Routes */}
+              <Route path="/" element={<PublicCatalogPage />} />
+              <Route path="/buku/:slug" element={<BookDetailPage />} />
+              <Route path="/login" element={<LoginPage />} />
 
-            {/* Protected Admin Routes */}
-            <Route path="/admin" element={<ProtectedAdminRoute />}>
-              <Route index element={<AdminOverviewPage />} />
-              <Route path="buku" element={<AdminBooksPage />} />
-              <Route path="buku/tambah" element={<AdminBookFormPage />} />
-              <Route path="buku/:id/edit" element={<AdminBookFormPage />} />
-              <Route path="peminjaman" element={<AdminBorrowingsPage />} />
-              <Route path="pengaturan" element={<AdminSettingsPage />} />
-            </Route>
+              {/* Protected Admin Routes */}
+              <Route path="/admin" element={<ProtectedAdminRoute />}>
+                <Route index element={<AdminOverviewPage />} />
+                <Route path="buku" element={<AdminBooksPage />} />
+                <Route path="buku/tambah" element={<AdminBookFormPage />} />
+                <Route path="buku/:id/edit" element={<AdminBookFormPage />} />
+                <Route path="peminjaman" element={<AdminBorrowingsPage />} />
+                <Route path="pengaturan" element={<AdminSettingsPage />} />
+              </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BookTransitionProvider>
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>

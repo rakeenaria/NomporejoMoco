@@ -1,5 +1,42 @@
 import type { Book } from '../types/library'
 
+const MAX_BOOK_SLUG_LENGTH = 60
+
+export function slugifyTitle(title: string, maxLength = MAX_BOOK_SLUG_LENGTH): string {
+  const normalized = title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+  if (normalized.length <= maxLength) return normalized
+
+  const truncated = normalized.slice(0, maxLength)
+  const lastHyphen = truncated.lastIndexOf('-')
+  const clean = lastHyphen > 0 ? truncated.slice(0, lastHyphen) : truncated
+  return clean.replace(/-+$/g, '')
+}
+
+export function buildBookSlug(book: Pick<Book, 'id' | 'title'>): string {
+  const titleSlug = slugifyTitle(book.title)
+  return titleSlug ? `${titleSlug}-${book.id}` : String(book.id)
+}
+
+export function getBookDetailPath(book: Pick<Book, 'id' | 'title'>): string {
+  return `/buku/${buildBookSlug(book)}`
+}
+
+export function parseBookIdFromSlug(slugParam: string | undefined): number | null {
+  if (!slugParam) return null
+  const trimmed = slugParam.trim()
+  const match = /^(?:[^-].*-)?(\d+)$/.exec(trimmed)
+  if (!match) return null
+  const numericId = Number(match[1])
+  if (!Number.isSafeInteger(numericId) || numericId <= 0) return null
+  return numericId
+}
+
 export function formatDateId(iso: string | null | undefined): string {
   if (!iso) return '—'
   const d = new Date(iso)
