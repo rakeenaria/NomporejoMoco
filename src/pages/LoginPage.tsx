@@ -74,7 +74,7 @@ export function LoginPage() {
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-blue-100/80 max-w-md">
             Panel pustakawan terintegrasi untuk mengelola inventaris bantuan Perpustakaan Nasional
-            RI Tahun 2024, pencatatan peminjaman warga, hingga ekspor laporan CSV.
+            RI Tahun 2024, pencatatan peminjaman, hingga ekspor laporan CSV.
           </p>
         </div>
 
@@ -112,7 +112,7 @@ export function LoginPage() {
 
             <h2 className="text-2xl font-extrabold text-[#001743]">Masuk Panel Admin</h2>
             <p className="mt-1.5 text-sm text-slate-500">
-              Kelola katalog buku, peminjaman warga, dan pengaturan perpustakaan.
+              Kelola katalog buku, peminjaman buku, dan pengaturan perpustakaan.
             </p>
 
             {/* 1-Click Portfolio Demo Access */}

@@ -184,15 +184,6 @@ export function BookDetailPage() {
             >
               Katalog
             </Link>
-            {admin && (
-              <Link
-                to={`/admin/buku/${activeBook.id}/edit`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#001743] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#0A255C]"
-              >
-                <Edit3 className="h-4 w-4" />
-                <span className="hidden sm:inline">Edit Buku</span>
-              </Link>
-            )}
           </div>
         </div>
       </header>
@@ -324,7 +315,7 @@ export function BookDetailPage() {
                       className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#001743] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0A255C] transition-colors"
                     >
                       <Edit3 className="h-4 w-4" />
-                      Edit Data Buku
+                      Edit Buku
                     </Link>
                     {activeBook.status === 'available' && (
                       <Link
@@ -332,7 +323,7 @@ export function BookDetailPage() {
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-semibold text-[#0077D7] hover:bg-blue-100 transition-colors"
                       >
                         <HandHelping className="h-4 w-4" />
-                        Catat Peminjaman Buku Ini
+                        Catat Peminjaman Buku
                       </Link>
                     )}
                   </>
@@ -340,8 +331,8 @@ export function BookDetailPage() {
                   <div className="w-full rounded-lg border border-blue-100 bg-blue-50/70 p-4 text-sm text-slate-700">
                     <p className="font-bold text-[#001743]">
                       {activeBook.status === 'available'
-                        ? 'Buku ini tersedia untuk dipinjam gratis di Perpustakaan Desa!'
-                        : 'Buku ini sedang dipinjam warga lain.'}
+                        ? 'Buku ini tersedia untuk dipinjam'
+                        : 'Buku ini sedang dipinjam.'}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
                       <span className="inline-flex items-center gap-1.5">
