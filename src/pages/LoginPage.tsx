@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Database, Lock, Mail, Sparkles, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Lock, Mail } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 
 export function LoginPage() {
-  const { admin, isSupabaseConfigured, loginSupabase, loginDemo } = useAuth()
+  const { admin, loginSupabase } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
 
@@ -18,13 +18,13 @@ export function LoginPage() {
     return <Navigate to="/admin" replace />
   }
 
-  const handleSupabaseLogin = async (e: FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
     setSubmitting(true)
     try {
       await loginSupabase(email, password)
-      showToast('Berhasil masuk sebagai pustakawan Supabase!', 'success')
+      showToast('Berhasil masuk ke panel admin!', 'success')
       navigate('/admin', { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal masuk.')
@@ -33,16 +33,10 @@ export function LoginPage() {
     }
   }
 
-  const handleDemoLogin = () => {
-    loginDemo()
-    showToast('Masuk dalam Mode Demo Admin — bebas uji coba CRUD & peminjaman!', 'info')
-    navigate('/admin', { replace: true })
-  }
-
   return (
     <div className="min-h-screen bg-[#F8F7F4] flex flex-col lg:flex-row">
       {/* Left Brand Showcase */}
-      <div className="hidden lg:flex lg:w-[46%] bg-[#001743] text-white p-12 flex-col justify-between relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-[46%] bg-[#001743] text-white p-12 flex-col relative overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 opacity-20"
           style={{
@@ -58,8 +52,10 @@ export function LoginPage() {
             <ArrowLeft className="h-4 w-4" />
             Kembali ke Katalog Publik
           </Link>
+        </div>
 
-          <div className="mt-10 flex items-center gap-3.5">
+        <div className="relative z-10 my-auto">
+          <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white p-2 shadow-md">
               <img src="/images/logo.png" alt="Logo" className="h-full w-full object-contain" />
             </div>
@@ -76,17 +72,6 @@ export function LoginPage() {
             Panel pustakawan terintegrasi untuk mengelola inventaris bantuan Perpustakaan Nasional
             RI Tahun 2024, pencatatan peminjaman, hingga ekspor laporan CSV.
           </p>
-        </div>
-
-        <div className="relative z-10 grid grid-cols-2 gap-3 pt-8 border-t border-white/15">
-          <div className="rounded-xl bg-white/8 p-3.5">
-            <p className="text-2xl font-extrabold">1.000</p>
-            <p className="text-xs text-blue-200/80 mt-0.5">Judul Asli Perpusnas</p>
-          </div>
-          <div className="rounded-xl bg-white/8 p-3.5">
-            <p className="text-2xl font-extrabold">PostgreSQL</p>
-            <p className="text-xs text-blue-200/80 mt-0.5">Siap Supabase + RLS</p>
-          </div>
         </div>
       </div>
 
@@ -115,62 +100,13 @@ export function LoginPage() {
               Kelola katalog buku, peminjaman buku, dan pengaturan perpustakaan.
             </p>
 
-            {/* 1-Click Portfolio Demo Access */}
-            <div className="mt-6 rounded-2xl bg-blue-50/80 p-4 shadow-pill">
-              <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0077D7] text-white">
-                  <Sparkles className="h-4 w-4" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-[#001743]">
-                    Akses Cepat Portofolio / Recruiter
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">
-                    Coba langsung seluruh fitur Dashboard, CRUD 1.000 buku, dan Sirkulasi Peminjaman
-                    tanpa perlu membuat akun.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleDemoLogin}
-                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#001743] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0A255C] transition-colors cursor-pointer shadow-xs"
-                  >
-                    <ShieldCheck className="h-4 w-4" />
-                    1-Klik Masuk Mode Demo Admin
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Divider */}
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-200" />
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-3 font-medium text-slate-400">
-                  atau login akun Supabase Auth
-                </span>
-              </div>
-            </div>
-
-            {!isSupabaseConfigured && (
-              <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 shadow-pill">
-                <Database className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
-                <span>
-                  Variabel <code className="font-mono font-semibold">.env</code> Supabase belum
-                  diisi. Anda bisa langsung menggunakan tombol{' '}
-                  <strong>Mode Demo Admin</strong> di atas.
-                </span>
-              </div>
-            )}
-
             {error && (
-              <div className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 shadow-pill">
+              <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleSupabaseLogin} className="space-y-4">
+            <form onSubmit={handleLogin} className="mt-6 space-y-4">
               <div>
                 <label
                   htmlFor="email"
@@ -186,8 +122,8 @@ export function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@nomporejo.desa.id"
-                    className="h-11 w-full rounded-xl bg-[#F8F7F4] pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
+                    placeholder="Masukkan email"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm focus:border-[#0077D7] focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -208,7 +144,7 @@ export function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Masukkan password"
-                    className="h-11 w-full rounded-xl bg-[#F8F7F4] pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm focus:border-[#0077D7] focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -216,9 +152,9 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 rounded-xl bg-white text-sm font-semibold text-slate-800 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full h-11 rounded-xl bg-[#001743] text-sm font-semibold text-white hover:bg-[#0A255C] transition-colors cursor-pointer disabled:opacity-60"
               >
-                {submitting ? 'Memverifikasi...' : 'Masuk dengan Supabase Auth'}
+                {submitting ? 'Memverifikasi...' : 'Masuk'}
               </button>
             </form>
           </div>

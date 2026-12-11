@@ -476,10 +476,13 @@ export function HeroBook3D({
 
       if (shadowRef.current) {
         const liftRatio = Math.max(0, Math.min(1, -floatY / 24))
-        const scaleX = (0.62 + Math.abs(cosY) * 0.38) * (1 - liftRatio * 0.18)
-        const scaleY = 1 - liftRatio * 0.14
-        shadowRef.current.style.transform = `scaleX(${scaleX.toFixed(3)}) scaleY(${scaleY.toFixed(3)})`
-        shadowRef.current.style.opacity = (1 - liftRatio * 0.25).toFixed(3)
+        const absCosY = Math.abs(cosY)
+        const absSinY = Math.abs(sinY)
+        const projectedWidth = Math.min(1, absCosY + absSinY * 0.28)
+        const scaleX = projectedWidth * (1 - liftRatio * 0.14)
+        const scaleY = (0.78 + absCosY * 0.22) * (1 - liftRatio * 0.14)
+        shadowRef.current.style.transform = `translateX(${floatX.toFixed(2)}px) scaleX(${scaleX.toFixed(3)}) scaleY(${scaleY.toFixed(3)})`
+        shadowRef.current.style.opacity = ((0.72 + absCosY * 0.28) * (1 - liftRatio * 0.24)).toFixed(3)
       }
 
       rafId = window.requestAnimationFrame(animate)
@@ -600,16 +603,21 @@ export function HeroBook3D({
         </div>
       </div>
 
-      {/* Responsive Soft 3D Ground Shadow */}
+      {/* Responsive Soft 3D Ground Shadow — true smooth ellipse with no boxy blur edges */}
       <div
         ref={shadowRef}
         aria-hidden="true"
-        className={`-mt-3 h-4.5 rounded-full blur-lg transition-none ${
+        className={`pointer-events-none -mt-5 h-5 sm:h-6 rounded-full transition-none ${
           isDetail
-            ? 'w-52 sm:w-60 lg:w-64 bg-[#001743]/30'
-            : 'w-52 sm:w-64 bg-black/50'
+            ? 'w-56 sm:w-64 lg:w-72'
+            : 'w-56 sm:w-68'
         }`}
-        style={{ visibility: hideBook ? 'hidden' : 'visible' }}
+        style={{
+          visibility: hideBook ? 'hidden' : 'visible',
+          background: isDetail
+            ? 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 23, 67, 0.26) 0%, rgba(0, 23, 67, 0.14) 34%, rgba(0, 23, 67, 0.045) 64%, transparent 100%)'
+            : 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 6, 20, 0.56) 0%, rgba(0, 6, 20, 0.30) 36%, rgba(0, 6, 20, 0.09) 66%, transparent 100%)',
+        }}
       />
 
       {isDetail && (

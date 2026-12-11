@@ -220,14 +220,11 @@ export function BookDetailPage() {
               </h1>
 
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                <BookStatusBadge status={activeBook.status} />
                 <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-3 py-0.5 text-xs font-semibold text-[#0077D7] shadow-pill">
                   <Tag className="h-3 w-3" />
                   {activeBook.category}
                 </span>
-                <span className="rounded-md bg-slate-100 px-3 py-0.5 text-xs font-mono font-medium text-slate-600 shadow-pill">
-                  {activeBook.inventory_no}
-                </span>
+                <BookStatusBadge status={activeBook.status} />
               </div>
 
               <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">
@@ -289,18 +286,6 @@ export function BookDetailPage() {
                     </p>
                     <p className="text-sm font-semibold text-slate-900">
                       {activeBook.shelf_code} ({activeBook.box_group})
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <BookOpen className="h-4 w-4 text-[#0077D7] mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                      Jumlah Eksemplar
-                    </p>
-                    <p className="text-sm font-semibold text-slate-900">
-                      {activeBook.quantity} Eksemplar
                     </p>
                   </div>
                 </div>

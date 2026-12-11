@@ -154,7 +154,7 @@ export async function getCurrentAdmin(): Promise<AdminUser | null> {
 export async function signInWithSupabase(email: string, password: string): Promise<AdminUser> {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error(
-      'Supabase belum dikonfigurasi pada file .env. Gunakan tombol "Masuk Mode Demo Admin" untuk mencoba langsung.'
+      'Layanan autentikasi belum dikonfigurasi. Silakan hubungi pengelola sistem.'
     )
   }
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })

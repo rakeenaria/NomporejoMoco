@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (session?.user) {
           setAdmin({
             id: session.user.id,
-            email: session.user.email || 'admin@nomporejo.desa.id',
+            email: session.user.email || 'admin@nomporejo.com',
             name:
               (session.user.user_metadata?.full_name as string) || 'Admin Perpustakaan',
             role: 'Pustakawan Desa',
