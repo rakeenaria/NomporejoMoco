@@ -173,7 +173,7 @@ export function AdminBookFormPage() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white p-8 ring-1 ring-slate-200 animate-pulse h-96" />
+      <div className="rounded-2xl bg-white p-8 shadow-card animate-pulse h-96" />
     )
   }
 
@@ -199,7 +199,7 @@ export function AdminBookFormPage() {
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Live Book Cover Preview & Upload */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+          <div className="rounded-2xl bg-white p-5 shadow-card">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
               Pratinjau Sampul Buku
             </p>
@@ -219,7 +219,7 @@ export function AdminBookFormPage() {
             </div>
 
             <div className="mt-4 space-y-2">
-              <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:border-[#0077D7] hover:bg-blue-50/50 transition-colors">
+              <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#F8F7F4] px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-pill hover:bg-blue-50/70 transition-colors">
                 <ImagePlus className="h-4 w-4 text-[#0077D7]" />
                 <span>{previewCoverUrl ? 'Ganti Foto Sampul' : 'Upload Foto Sampul'}</span>
                 <input
@@ -248,7 +248,7 @@ export function AdminBookFormPage() {
         </div>
 
         {/* Right: Metadata Form */}
-        <div className="lg:col-span-8 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80 space-y-5">
+        <div className="lg:col-span-8 rounded-2xl bg-white p-6 shadow-card space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -260,7 +260,7 @@ export function AdminBookFormPage() {
                 value={inventoryNo}
                 onChange={(e) => setInventoryNo(e.target.value)}
                 placeholder="Contoh: 1001/A-PN/2024"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 font-mono text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
 
@@ -269,7 +269,7 @@ export function AdminBookFormPage() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#0077D7] focus:outline-none"
+                className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm hover:bg-[#EFECE6] focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors cursor-pointer"
               >
                 {BOOK_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -290,7 +290,7 @@ export function AdminBookFormPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Masukkan judul lengkap buku"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
             />
           </div>
 
@@ -304,7 +304,7 @@ export function AdminBookFormPage() {
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="Masukkan nama penulis"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
 
@@ -315,7 +315,7 @@ export function AdminBookFormPage() {
                 value={publisher}
                 onChange={(e) => setPublisher(e.target.value)}
                 placeholder="Masukkan nama penerbit"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
           </div>
@@ -331,7 +331,7 @@ export function AdminBookFormPage() {
                 max={2099}
                 value={publishedYear}
                 onChange={(e) => setPublishedYear(Number(e.target.value))}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
 
@@ -342,7 +342,7 @@ export function AdminBookFormPage() {
               <select
                 value={shelfCode}
                 onChange={(e) => handleShelfChange(e.target.value)}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#0077D7] focus:outline-none"
+                className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm hover:bg-[#EFECE6] focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors cursor-pointer"
               >
                 {SHELF_OPTIONS.map((s) => (
                   <option key={s.shelf_code} value={s.shelf_code}>
@@ -361,7 +361,7 @@ export function AdminBookFormPage() {
                 min={1}
                 value={quantity}
                 onChange={(e) => setQuantity(Number(e.target.value))}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
           </div>
@@ -371,7 +371,7 @@ export function AdminBookFormPage() {
               Status Ketersediaan
             </label>
             <div className="flex gap-4">
-              <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium cursor-pointer has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/60">
+              <label className="flex items-center gap-2 rounded-xl bg-[#F8F7F4] px-4 py-2.5 text-sm font-medium shadow-pill cursor-pointer transition-all has-[:checked]:bg-emerald-50 has-[:checked]:text-emerald-800 has-[:checked]:shadow-[0_4px_14px_-2px_rgba(16,185,129,0.22)]">
                 <input
                   type="radio"
                   name="status"
@@ -382,7 +382,7 @@ export function AdminBookFormPage() {
                 />
                 Tersedia
               </label>
-              <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium cursor-pointer has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/60">
+              <label className="flex items-center gap-2 rounded-xl bg-[#F8F7F4] px-4 py-2.5 text-sm font-medium shadow-pill cursor-pointer transition-all has-[:checked]:bg-amber-50 has-[:checked]:text-amber-800 has-[:checked]:shadow-[0_4px_14px_-2px_rgba(245,158,11,0.22)]">
                 <input
                   type="radio"
                   name="status"
@@ -405,7 +405,7 @@ export function AdminBookFormPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Deskripsi singkat isi buku atau catatan kondisi fisik..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl bg-[#F8F7F4] p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
             />
           </div>
 
@@ -417,7 +417,7 @@ export function AdminBookFormPage() {
               type="text"
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
             />
           </div>
 
@@ -428,7 +428,7 @@ export function AdminBookFormPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 shadow-pill hover:bg-rose-100 transition-colors cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                   Hapus Buku
@@ -439,7 +439,7 @@ export function AdminBookFormPage() {
             <div className="flex items-center gap-3">
               <Link
                 to="/admin/buku"
-                className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors"
               >
                 Batal
               </Link>

@@ -41,15 +41,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => {
           const styles =
             toast.variant === 'success'
-              ? 'bg-emerald-950 text-emerald-50 border-emerald-800'
+              ? 'bg-emerald-950 text-emerald-50'
               : toast.variant === 'error'
-                ? 'bg-rose-950 text-rose-50 border-rose-800'
-                : 'bg-[#001743] text-blue-50 border-blue-900'
+                ? 'bg-rose-950 text-rose-50'
+                : 'bg-[#001743] text-blue-50'
 
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg ${styles}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 shadow-lg ${styles}`}
             >
               {toast.variant === 'success' && (
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400 mt-0.5" />

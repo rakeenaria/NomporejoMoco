@@ -64,12 +64,15 @@ CREATE TABLE IF NOT EXISTS public.library_settings (
 
 -- 4. Trigger otomatis untuk memperbarui kolom updated_at
 CREATE OR REPLACE FUNCTION public.set_updated_at()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
 BEGIN
   NEW.updated_at = NOW();
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 DROP TRIGGER IF EXISTS trg_books_updated_at ON public.books;
 CREATE TRIGGER trg_books_updated_at
@@ -96,11 +99,24 @@ CREATE POLICY "Public can view books"
   USING (true);
 
 DROP POLICY IF EXISTS "Authenticated admins can manage books" ON public.books;
-CREATE POLICY "Authenticated admins can manage books"
-  ON public.books FOR ALL
+DROP POLICY IF EXISTS "Authenticated admins can insert books" ON public.books;
+CREATE POLICY "Authenticated admins can insert books"
+  ON public.books FOR INSERT
+  TO authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated admins can update books" ON public.books;
+CREATE POLICY "Authenticated admins can update books"
+  ON public.books FOR UPDATE
   TO authenticated
   USING (true)
   WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated admins can delete books" ON public.books;
+CREATE POLICY "Authenticated admins can delete books"
+  ON public.books FOR DELETE
+  TO authenticated
+  USING (true);
 
 -- Pengaturan perpustakaan (alamat, jam buka, pengumuman) dapat dibaca publik
 DROP POLICY IF EXISTS "Public can view library settings" ON public.library_settings;
@@ -110,11 +126,24 @@ CREATE POLICY "Public can view library settings"
   USING (true);
 
 DROP POLICY IF EXISTS "Authenticated admins can update library settings" ON public.library_settings;
+DROP POLICY IF EXISTS "Authenticated admins can insert library settings" ON public.library_settings;
+CREATE POLICY "Authenticated admins can insert library settings"
+  ON public.library_settings FOR INSERT
+  TO authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated admins can update library settings" ON public.library_settings;
 CREATE POLICY "Authenticated admins can update library settings"
-  ON public.library_settings FOR ALL
+  ON public.library_settings FOR UPDATE
   TO authenticated
   USING (true)
   WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated admins can delete library settings" ON public.library_settings;
+CREATE POLICY "Authenticated admins can delete library settings"
+  ON public.library_settings FOR DELETE
+  TO authenticated
+  USING (true);
 
 -- Data peminjam (nama/HP/dusun warga) dilindungi khusus untuk admin terautentikasi
 DROP POLICY IF EXISTS "Authenticated admins can manage borrowings" ON public.borrowings;
@@ -145,7 +174,8 @@ DROP POLICY IF EXISTS "Authenticated admins can update book covers" ON storage.o
 CREATE POLICY "Authenticated admins can update book covers"
   ON storage.objects FOR UPDATE
   TO authenticated
-  USING (bucket_id = 'book-covers');
+  USING (bucket_id = 'book-covers')
+  WITH CHECK (bucket_id = 'book-covers');
 
 DROP POLICY IF EXISTS "Authenticated admins can delete book covers" ON storage.objects;
 CREATE POLICY "Authenticated admins can delete book covers"

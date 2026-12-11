@@ -142,7 +142,7 @@ export function AdminBooksPage() {
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer"
           >
             <Download className="h-4 w-4" />
             Export CSV
@@ -158,7 +158,7 @@ export function AdminBooksPage() {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-slate-200/80 space-y-3">
+      <div className="rounded-2xl bg-white p-4 shadow-card space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
           <div className="relative lg:col-span-4">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -264,12 +264,12 @@ export function AdminBooksPage() {
             )}
           </div>
 
-          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+          <div className="inline-flex rounded-lg p-0.5 bg-[#F8F7F4]">
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                viewMode === 'table' ? 'bg-white text-[#001743] shadow-2xs' : 'text-slate-500'
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                viewMode === 'table' ? 'bg-white text-[#001743] shadow-pill' : 'text-slate-500'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -278,8 +278,8 @@ export function AdminBooksPage() {
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                viewMode === 'grid' ? 'bg-white text-[#001743] shadow-2xs' : 'text-slate-500'
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                viewMode === 'grid' ? 'bg-white text-[#001743] shadow-pill' : 'text-slate-500'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -291,20 +291,20 @@ export function AdminBooksPage() {
 
       {/* Books Data */}
       {loading ? (
-        <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200 space-y-3 animate-pulse">
+        <div className="rounded-2xl bg-white p-6 shadow-card space-y-3 animate-pulse">
           {Array.from({ length: 8 }).map((_, idx) => (
             <div key={idx} className="h-12 rounded-xl bg-slate-100" />
           ))}
         </div>
       ) : books.length === 0 ? (
-        <div className="rounded-2xl bg-white p-12 text-center ring-1 ring-slate-200">
+        <div className="rounded-2xl bg-white p-12 text-center shadow-card">
           <p className="text-base font-bold text-slate-900">Tidak ada buku yang cocok</p>
           <p className="mt-1 text-sm text-slate-500">
             Coba ubah filter pencarian atau tambahkan koleksi buku baru.
           </p>
         </div>
       ) : viewMode === 'table' ? (
-        <div className="rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80 overflow-hidden">
+        <div className="rounded-2xl bg-white shadow-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -397,7 +397,7 @@ export function AdminBooksPage() {
           {books.map((book) => (
             <div
               key={book.id}
-              className="flex flex-col rounded-2xl bg-white p-3 shadow-xs ring-1 ring-slate-200/80"
+              className="flex flex-col rounded-2xl bg-white p-3 shadow-card"
             >
               <Link to={getBookDetailPath(book)} className="aspect-[3/4] w-full overflow-hidden rounded-xl">
                 <BookCover book={book} className="h-full w-full" />
@@ -411,7 +411,7 @@ export function AdminBooksPage() {
                 <div className="mt-auto pt-3 flex items-center gap-1.5">
                   <Link
                     to={`/admin/buku/${book.id}/edit`}
-                    className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-white py-1.5 text-xs font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     Edit
@@ -419,7 +419,7 @@ export function AdminBooksPage() {
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(book)}
-                    className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    className="rounded-lg bg-rose-50 p-1.5 text-rose-600 shadow-pill hover:bg-rose-100 transition-colors cursor-pointer"
                     title="Hapus buku"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

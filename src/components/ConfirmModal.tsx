@@ -31,7 +31,7 @@ export function ConfirmModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-slate-200">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <div
@@ -60,7 +60,7 @@ export function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer"
           >
             {cancelLabel}
           </button>

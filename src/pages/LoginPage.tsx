@@ -101,7 +101,7 @@ export function LoginPage() {
             Kembali ke Katalog
           </Link>
 
-          <div className="rounded-3xl bg-white p-7 sm:p-9 shadow-sm ring-1 ring-slate-200/80">
+          <div className="rounded-3xl bg-white p-7 sm:p-9 shadow-card">
             <div className="flex items-center gap-3 mb-6 lg:hidden">
               <img src="/images/logo.png" alt="Logo" className="h-10 w-10 object-contain" />
               <div>
@@ -116,7 +116,7 @@ export function LoginPage() {
             </p>
 
             {/* 1-Click Portfolio Demo Access */}
-            <div className="mt-6 rounded-2xl border border-blue-200 bg-blue-50/80 p-4">
+            <div className="mt-6 rounded-2xl bg-blue-50/80 p-4 shadow-pill">
               <div className="flex items-start gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0077D7] text-white">
                   <Sparkles className="h-4 w-4" />
@@ -154,7 +154,7 @@ export function LoginPage() {
             </div>
 
             {!isSupabaseConfigured && (
-              <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 ring-1 ring-amber-200/80">
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 shadow-pill">
                 <Database className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
                 <span>
                   Variabel <code className="font-mono font-semibold">.env</code> Supabase belum
@@ -165,7 +165,7 @@ export function LoginPage() {
             )}
 
             {error && (
-              <div className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
+              <div className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 shadow-pill">
                 {error}
               </div>
             )}
@@ -187,7 +187,7 @@ export function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@nomporejo.desa.id"
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    className="h-11 w-full rounded-xl bg-[#F8F7F4] pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
                   />
                 </div>
               </div>
@@ -208,7 +208,7 @@ export function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Masukkan password"
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    className="h-11 w-full rounded-xl bg-[#F8F7F4] pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
                   />
                 </div>
               </div>
@@ -216,7 +216,7 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full h-11 rounded-xl bg-white text-sm font-semibold text-slate-800 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
               >
                 {submitting ? 'Memverifikasi...' : 'Masuk dengan Supabase Auth'}
               </button>

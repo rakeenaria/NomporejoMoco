@@ -57,7 +57,7 @@ export function Pagination({
             type="button"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer transition-colors"
+            className="inline-flex h-9 items-center gap-1 rounded-lg bg-white px-2.5 text-sm font-medium text-slate-700 shadow-pill hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
             <span className="hidden sm:inline">Sebelumnya</span>
@@ -77,8 +77,8 @@ export function Pagination({
                   aria-current={item === page ? 'page' : undefined}
                   className={`h-9 min-w-9 rounded-lg px-2.5 text-sm font-semibold transition-colors cursor-pointer ${
                     item === page
-                      ? 'bg-[#001743] text-white shadow-sm'
-                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#001743] text-white shadow-pill-active'
+                      : 'bg-white text-slate-700 shadow-pill hover:bg-slate-50'
                   }`}
                 >
                   {item}
@@ -91,7 +91,7 @@ export function Pagination({
             type="button"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer transition-colors"
+            className="inline-flex h-9 items-center gap-1 rounded-lg bg-white px-2.5 text-sm font-medium text-slate-700 shadow-pill hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer transition-colors"
           >
             <span className="hidden sm:inline">Berikutnya</span>
             <ChevronRight className="h-4 w-4" />

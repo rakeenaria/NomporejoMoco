@@ -121,12 +121,12 @@ export function FeaturedBookCard({
           {/* Soft floor/depth shadow that deepens as the book lifts */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 -bottom-2 h-6 rounded-full bg-[#001743]/22 blur-md transition-all duration-300 ease-out"
+            className="pointer-events-none absolute inset-x-2 -bottom-2.5 h-6 rounded-full bg-[#001743]/30 blur-md transition-all duration-300 ease-out"
             style={{
-              opacity: hovered ? 0.58 : 0.18,
+              opacity: hovered ? 0.72 : 0.45,
               transform: hovered
-                ? 'translateY(11px) scale(0.92)'
-                : 'translateY(0px) scale(0.96)',
+                ? 'translateY(11px) scale(0.94)'
+                : 'translateY(1px) scale(0.98)',
             }}
           />
 
@@ -152,8 +152,8 @@ export function FeaturedBookCard({
                 backgroundColor: spineColor,
                 transform: `translateZ(-${BOOK_DEPTH_PX}px)`,
                 boxShadow: hovered
-                  ? '0 24px 36px -10px rgba(0, 23, 67, 0.38), 0 10px 18px -6px rgba(0, 119, 215, 0.18)'
-                  : '0 8px 18px -8px rgba(0, 23, 67, 0.18)',
+                  ? '0 28px 44px -8px rgba(0, 23, 67, 0.42), 0 12px 22px -6px rgba(0, 119, 215, 0.22)'
+                  : '0 14px 28px -6px rgba(0, 23, 67, 0.24), 0 6px 14px -4px rgba(0, 23, 67, 0.14)',
                 transition: 'box-shadow 300ms ease-out',
               }}
             />
@@ -226,9 +226,9 @@ export function FeaturedBookCard({
         <div ref={coverRef} className="relative w-full">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 -bottom-1.5 h-5 rounded-full bg-[#001743]/16 blur-md transition-opacity duration-200 group-hover:opacity-80 opacity-50"
+            className="pointer-events-none absolute inset-x-2 -bottom-2 h-6 rounded-full bg-[#001743]/28 blur-md transition-opacity duration-200 group-hover:opacity-85 opacity-55"
           />
-          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-r-xl rounded-l-[4px] bg-slate-200 shadow-[0_8px_18px_-8px_rgba(0,23,67,0.18)] ring-1 ring-slate-900/12 transition-shadow duration-200 group-hover:shadow-[0_12px_22px_-10px_rgba(0,23,67,0.28)] group-hover:ring-[#0077D7]/35">
+          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-r-xl rounded-l-[4px] bg-slate-200 shadow-[0_14px_28px_-6px_rgba(0,23,67,0.22),0_6px_14px_-4px_rgba(0,23,67,0.12)] ring-1 ring-slate-900/12 transition-shadow duration-200 group-hover:shadow-[0_18px_32px_-8px_rgba(0,23,67,0.34),0_8px_16px_-6px_rgba(0,23,67,0.18)] group-hover:ring-[#0077D7]/35">
             <BookCover
               book={book}
               className="h-full w-full !rounded-none !shadow-none"

@@ -75,12 +75,12 @@ export function AdminOverviewPage() {
         <div className="h-8 w-64 rounded-lg bg-slate-200" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-2xl bg-white ring-1 ring-slate-200" />
+            <div key={i} className="h-28 rounded-2xl bg-white shadow-card" />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 h-80 rounded-2xl bg-white ring-1 ring-slate-200" />
-          <div className="h-80 rounded-2xl bg-white ring-1 ring-slate-200" />
+          <div className="lg:col-span-2 h-80 rounded-2xl bg-white shadow-card" />
+          <div className="h-80 rounded-2xl bg-white shadow-card" />
         </div>
       </div>
     )
@@ -104,14 +104,14 @@ export function AdminOverviewPage() {
             type="button"
             disabled={exporting}
             onClick={handleExport}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
           >
             <Download className="h-4 w-4" />
             {exporting ? 'Mengekspor...' : 'Export CSV'}
           </button>
           <Link
             to="/admin/peminjaman"
-            className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-semibold text-[#0077D7] hover:bg-blue-100 transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-xs font-semibold text-[#0077D7] shadow-pill hover:bg-blue-100 transition-colors"
           >
             <HandHelping className="h-4 w-4" />
             Catat Peminjaman
@@ -128,7 +128,7 @@ export function AdminOverviewPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+        <div className="rounded-2xl bg-white p-5 shadow-card">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Total Koleksi
@@ -145,7 +145,7 @@ export function AdminOverviewPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+        <div className="rounded-2xl bg-white p-5 shadow-card">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Buku Tersedia
@@ -163,7 +163,7 @@ export function AdminOverviewPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+        <div className="rounded-2xl bg-white p-5 shadow-card">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Sedang Dipinjam
@@ -180,7 +180,7 @@ export function AdminOverviewPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+        <div className="rounded-2xl bg-white p-5 shadow-card">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Perlu Pengingat
@@ -199,7 +199,7 @@ export function AdminOverviewPage() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Category Distribution Bar Chart */}
-        <div className="lg:col-span-8 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+        <div className="lg:col-span-8 rounded-2xl bg-white p-6 shadow-card">
           <div className="flex items-center justify-between mb-5">
             <div>
               <h2 className="text-base font-bold text-[#001743]">Distribusi Buku per Kategori</h2>
@@ -235,7 +235,8 @@ export function AdminOverviewPage() {
                   formatter={(value: number) => [`${value} buku`, 'Jumlah']}
                   contentStyle={{
                     borderRadius: '12px',
-                    border: '1px solid #e2e8f0',
+                    border: 'none',
+                    boxShadow: '0 4px 16px -2px rgba(0, 23, 67, 0.12), 0 2px 6px -1px rgba(0, 23, 67, 0.06)',
                     fontSize: '12px',
                   }}
                 />
@@ -260,7 +261,7 @@ export function AdminOverviewPage() {
         </div>
 
         {/* Shelf / Kardus Breakdown */}
-        <div className="lg:col-span-4 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80 flex flex-col justify-between">
+        <div className="lg:col-span-4 rounded-2xl bg-white p-6 shadow-card flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Layers className="h-4 w-4 text-[#0077D7]" />
@@ -297,11 +298,11 @@ export function AdminOverviewPage() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-xl bg-[#F8F7F4] p-4 text-xs text-slate-600 ring-1 ring-slate-200/70">
+          <div className="mt-6 rounded-xl bg-[#F8F7F4] p-4 text-xs text-slate-600">
             <p className="font-semibold text-[#001743]">Sumber Inventaris Asli</p>
             <p className="mt-1 leading-relaxed">
               Diekstrak langsung dari file Excel resmi{' '}
-              <code className="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-slate-200">
+              <code className="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded shadow-pill">
                 daftar buku bantuan perpusnas.xlsx
               </code>{' '}
               (Total 1.000 eksemplar).
@@ -311,7 +312,7 @@ export function AdminOverviewPage() {
       </div>
 
       {/* Recent Borrowings Table */}
-      <div className="rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80 overflow-hidden">
+      <div className="rounded-2xl bg-white shadow-card overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div>
             <h2 className="text-base font-bold text-[#001743]">Aktivitas Peminjaman Terbaru</h2>
@@ -364,15 +365,15 @@ export function AdminOverviewPage() {
                     </td>
                     <td className="px-6 py-3.5 whitespace-nowrap">
                       {br.status === 'returned' ? (
-                        <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-600/20">
+                        <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 shadow-pill">
                           Dikembalikan
                         </span>
                       ) : overdue > 0 ? (
-                        <span className="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-600/20">
+                        <span className="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 shadow-pill">
                           Terlambat {overdue} hari
                         </span>
                       ) : (
-                        <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-600/20">
+                        <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 shadow-pill">
                           Dipinjam
                         </span>
                       )}

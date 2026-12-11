@@ -123,7 +123,7 @@ export function BookDetailPage() {
   if (loading && !activeBook) {
     return (
       <div className="min-h-screen bg-[#F8F7F4] py-12 px-4">
-        <div className="mx-auto max-w-5xl rounded-3xl bg-white p-8 shadow-xs ring-1 ring-slate-200 animate-pulse">
+        <div className="mx-auto max-w-5xl rounded-3xl bg-white p-8 shadow-card animate-pulse">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="aspect-[3/4] rounded-2xl bg-slate-200" />
             <div className="md:col-span-2 space-y-4">
@@ -140,7 +140,7 @@ export function BookDetailPage() {
   if (!activeBook) {
     return (
       <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center p-4">
-        <div className="max-w-md w-full rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
+        <div className="max-w-md w-full rounded-3xl bg-white p-8 text-center shadow-card">
           <BookOpen className="mx-auto h-12 w-12 text-slate-300" />
           <h1 className="mt-4 text-xl font-bold text-slate-900">Buku tidak ditemukan</h1>
           <p className="mt-2 text-sm text-slate-500">
@@ -166,7 +166,7 @@ export function BookDetailPage() {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
             Kembali
@@ -221,11 +221,11 @@ export function BookDetailPage() {
 
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 <BookStatusBadge status={activeBook.status} />
-                <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-3 py-0.5 text-xs font-semibold text-[#0077D7]">
+                <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-3 py-0.5 text-xs font-semibold text-[#0077D7] shadow-pill">
                   <Tag className="h-3 w-3" />
                   {activeBook.category}
                 </span>
-                <span className="rounded-md bg-slate-100 px-3 py-0.5 text-xs font-mono font-medium text-slate-600">
+                <span className="rounded-md bg-slate-100 px-3 py-0.5 text-xs font-mono font-medium text-slate-600 shadow-pill">
                   {activeBook.inventory_no}
                 </span>
               </div>
@@ -236,7 +236,7 @@ export function BookDetailPage() {
               </p>
 
               {/* Metadata Grid */}
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 rounded-lg bg-white p-5 shadow-2xs ring-1 ring-slate-200/70">
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 rounded-lg bg-white p-5 shadow-card">
                 <div className="flex items-start gap-3">
                   <Hash className="h-4 w-4 text-[#0077D7] mt-0.5 shrink-0" />
                   <div>
@@ -312,23 +312,23 @@ export function BookDetailPage() {
                   <>
                     <Link
                       to={`/admin/buku/${activeBook.id}/edit`}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#001743] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0A255C] transition-colors"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#001743] px-5 py-3 text-sm font-semibold text-white shadow-pill hover:bg-[#0A255C] transition-colors"
                     >
                       <Edit3 className="h-4 w-4" />
-                      Edit Buku
+                      Edit
                     </Link>
                     {activeBook.status === 'available' && (
                       <Link
                         to={`/admin/peminjaman?bookId=${activeBook.id}`}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-semibold text-[#0077D7] hover:bg-blue-100 transition-colors"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-5 py-3 text-sm font-semibold text-[#0077D7] shadow-pill hover:bg-blue-100 transition-colors"
                       >
                         <HandHelping className="h-4 w-4" />
-                        Catat Peminjaman Buku
+                        Catat Peminjaman
                       </Link>
                     )}
                   </>
                 ) : (
-                  <div className="w-full rounded-lg border border-blue-100 bg-blue-50/70 p-4 text-sm text-slate-700">
+                  <div className="w-full rounded-lg bg-blue-50/80 p-4 text-sm text-slate-700 shadow-card">
                     <p className="font-bold text-[#001743]">
                       {activeBook.status === 'available'
                         ? 'Buku ini tersedia untuk dipinjam'

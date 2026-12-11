@@ -58,7 +58,7 @@ export function AdminSettingsPage() {
   }
 
   if (!form) {
-    return <div className="h-72 rounded-2xl bg-white ring-1 ring-slate-200 animate-pulse" />
+    return <div className="h-72 rounded-2xl bg-white shadow-card animate-pulse" />
   }
 
   return (
@@ -76,7 +76,7 @@ export function AdminSettingsPage() {
         {/* Library Settings Form */}
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-7 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80 space-y-4"
+          className="lg:col-span-7 rounded-2xl bg-white p-6 shadow-card space-y-4"
         >
           <h2 className="text-base font-bold text-[#001743] pb-3 border-b border-slate-100">
             Profil Perpustakaan Desa
@@ -91,7 +91,7 @@ export function AdminSettingsPage() {
                 type="text"
                 value={form.village_name}
                 onChange={(e) => setForm({ ...form, village_name: e.target.value })}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-10 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
             <div>
@@ -102,7 +102,7 @@ export function AdminSettingsPage() {
                 type="text"
                 value={form.library_name}
                 onChange={(e) => setForm({ ...form, library_name: e.target.value })}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-10 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
           </div>
@@ -115,7 +115,7 @@ export function AdminSettingsPage() {
               type="text"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
             />
           </div>
 
@@ -128,7 +128,7 @@ export function AdminSettingsPage() {
                 type="text"
                 value={form.open_hours}
                 onChange={(e) => setForm({ ...form, open_hours: e.target.value })}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-10 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
             <div>
@@ -139,7 +139,7 @@ export function AdminSettingsPage() {
                 type="text"
                 value={form.contact_phone}
                 onChange={(e) => setForm({ ...form, contact_phone: e.target.value })}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-10 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
           </div>
@@ -155,7 +155,7 @@ export function AdminSettingsPage() {
                 max={30}
                 value={form.max_loan_days}
                 onChange={(e) => setForm({ ...form, max_loan_days: Number(e.target.value) })}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-10 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
             <div>
@@ -170,7 +170,7 @@ export function AdminSettingsPage() {
                 onChange={(e) =>
                   setForm({ ...form, max_books_per_member: Number(e.target.value) })
                 }
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+                className="h-10 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
               />
             </div>
           </div>
@@ -183,7 +183,7 @@ export function AdminSettingsPage() {
               rows={3}
               value={form.announcement}
               onChange={(e) => setForm({ ...form, announcement: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl bg-[#F8F7F4] p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
             />
           </div>
 
@@ -201,7 +201,7 @@ export function AdminSettingsPage() {
 
         {/* Supabase Status & Data Tools */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+          <div className="rounded-2xl bg-white p-6 shadow-card">
             <div className="flex items-center gap-3">
               <div
                 className={`flex h-10 w-10 items-center justify-center rounded-xl ${
@@ -228,19 +228,19 @@ export function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-xl bg-[#F8F7F4] p-4 text-xs text-slate-600 space-y-2.5 ring-1 ring-slate-200/70">
+            <div className="mt-5 rounded-xl bg-[#F8F7F4] p-4 text-xs text-slate-600 space-y-2.5">
               <p className="font-bold text-[#001743]">Cara Menghubungkan ke Supabase (3 Langkah):</p>
               <ol className="list-decimal pl-4 space-y-1.5 leading-relaxed">
                 <li>
                   Buat project gratis di <strong>supabase.com</strong>, lalu jalankan{' '}
-                  <code className="font-mono bg-white px-1 py-0.5 rounded border border-slate-200">
+                  <code className="font-mono bg-white px-1 py-0.5 rounded shadow-pill">
                     supabase/schema.sql
                   </code>{' '}
                   di SQL Editor.
                 </li>
                 <li>
                   Jalankan{' '}
-                  <code className="font-mono bg-white px-1 py-0.5 rounded border border-slate-200">
+                  <code className="font-mono bg-white px-1 py-0.5 rounded shadow-pill">
                     supabase/seed.sql
                   </code>{' '}
                   untuk memasukkan seluruh <strong>1.000 buku Perpusnas RI</strong> sekaligus.
@@ -263,12 +263,12 @@ export function AdminSettingsPage() {
           </div>
 
           {/* Data Utilities */}
-          <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80 space-y-3">
+          <div className="rounded-2xl bg-white p-6 shadow-card space-y-3">
             <h3 className="text-sm font-bold text-[#001743]">Backup &amp; Utilitas Data</h3>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer"
             >
               <Download className="h-4 w-4" />
               Unduh Seluruh Katalog (.CSV)
@@ -278,7 +278,7 @@ export function AdminSettingsPage() {
               <button
                 type="button"
                 onClick={() => setResetOpen(true)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700 shadow-pill hover:bg-rose-100 transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 Reset Data Demo ke 1.000 Buku Awal

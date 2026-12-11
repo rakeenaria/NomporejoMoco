@@ -153,7 +153,7 @@ export function Book3DModel({
     <>
       {/* 1. FRONT COVER (outer — glossy laminated finish) */}
       <div
-        className="hero-book-face inset-0 overflow-hidden rounded-r-[12px] rounded-l-[3px] shadow-2xl"
+        className="hero-book-face inset-0 overflow-hidden rounded-r-[12px] rounded-l-[3px]"
         style={{
           transform: 'translateZ(calc(var(--book-d) / 2))',
           backgroundColor: theme.spineColor,
@@ -212,7 +212,7 @@ export function Book3DModel({
 
       {/* 2. BACK COVER (outer — clean matte finish, no sheen) */}
       <div
-        className="hero-book-face inset-0 flex flex-col justify-end overflow-hidden rounded-l-[12px] rounded-r-[3px] p-6 text-white shadow-2xl"
+        className="hero-book-face inset-0 flex flex-col justify-end overflow-hidden rounded-l-[12px] rounded-r-[3px] p-6 text-white"
         style={{
           transform: 'rotateY(180deg) translateZ(calc(var(--book-d) / 2))',
           backgroundColor: theme.backColor,
@@ -476,10 +476,10 @@ export function HeroBook3D({
 
       if (shadowRef.current) {
         const liftRatio = Math.max(0, Math.min(1, -floatY / 24))
-        const scaleX = (0.62 + Math.abs(cosY) * 0.38) * (1 - liftRatio * 0.22)
-        const scaleY = 1 - liftRatio * 0.18
+        const scaleX = (0.62 + Math.abs(cosY) * 0.38) * (1 - liftRatio * 0.18)
+        const scaleY = 1 - liftRatio * 0.14
         shadowRef.current.style.transform = `scaleX(${scaleX.toFixed(3)}) scaleY(${scaleY.toFixed(3)})`
-        shadowRef.current.style.opacity = (1 - liftRatio * 0.35).toFixed(3)
+        shadowRef.current.style.opacity = (1 - liftRatio * 0.25).toFixed(3)
       }
 
       rafId = window.requestAnimationFrame(animate)
@@ -604,10 +604,10 @@ export function HeroBook3D({
       <div
         ref={shadowRef}
         aria-hidden="true"
-        className={`-mt-3 h-4 rounded-full blur-lg transition-none ${
+        className={`-mt-3 h-4.5 rounded-full blur-lg transition-none ${
           isDetail
-            ? 'w-52 sm:w-60 lg:w-64 bg-[#001743]/22'
-            : 'w-52 sm:w-64 bg-black/45'
+            ? 'w-52 sm:w-60 lg:w-64 bg-[#001743]/30'
+            : 'w-52 sm:w-64 bg-black/50'
         }`}
         style={{ visibility: hideBook ? 'hidden' : 'visible' }}
       />

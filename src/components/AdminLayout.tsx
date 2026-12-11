@@ -108,7 +108,7 @@ export function AdminLayout() {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-blue-100 hover:bg-rose-500/20 hover:border-rose-400/30 hover:text-rose-100 transition-colors cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-blue-100 shadow-md hover:bg-rose-500/25 hover:text-rose-100 transition-colors cursor-pointer"
         >
           <LogOut className="h-4 w-4" />
           Keluar
@@ -144,7 +144,7 @@ export function AdminLayout() {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 lg:hidden cursor-pointer"
+              className="rounded-xl bg-white p-2 text-slate-700 shadow-pill hover:bg-slate-50 transition-colors lg:hidden cursor-pointer"
               aria-label="Buka menu navigasi"
             >
               <Menu className="h-5 w-5" />

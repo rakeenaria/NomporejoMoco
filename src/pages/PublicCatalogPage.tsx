@@ -20,6 +20,7 @@ import { FeaturedBookCard } from '../components/FeaturedBookCard'
 import { HeroBook3D } from '../components/HeroBook3D'
 import { NomporejoMap } from '../components/NomporejoMap'
 import { Pagination } from '../components/Pagination'
+import { ScrollReveal } from '../components/ScrollReveal'
 import SideRays from '../components/SideRays'
 import { BookStatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
@@ -300,7 +301,7 @@ export function PublicCatalogPage() {
                   e.preventDefault()
                   scrollToCatalog()
                 }}
-                className="mt-8 flex w-full max-w-lg items-center gap-1.5 rounded-full bg-white p-1 pl-3.5 shadow-md ring-1 ring-white/15 focus-within:ring-2 focus-within:ring-sky-400"
+                className="mt-8 flex w-full max-w-lg items-center gap-1.5 rounded-full bg-white p-1 pl-3.5 shadow-lg focus-within:ring-2 focus-within:ring-sky-400"
               >
                 <Search className="h-4 w-4 shrink-0 text-slate-400" />
                 <input
@@ -356,7 +357,7 @@ export function PublicCatalogPage() {
       {/* Featured Books Section — 10 Books Button-Controlled Slider (No Overflow Clipping) */}
       {featuredShowcase.length > 0 && (
         <section id="unggulan" className="scroll-mt-16 mx-auto w-full max-w-7xl px-4 pt-9 sm:px-6 lg:px-8">
-          <div className="mb-6 flex items-end justify-between gap-4">
+          <ScrollReveal className="mb-6 flex items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
                 Pilihan Pustakawan
@@ -375,7 +376,7 @@ export function PublicCatalogPage() {
                 onClick={() => handleFeaturedStep('prev')}
                 disabled={safeFeaturedSlide === 0}
                 aria-label="Koleksi unggulan sebelumnya"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#001743] shadow-2xs transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#001743] shadow-pill transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -384,12 +385,12 @@ export function PublicCatalogPage() {
                 onClick={() => handleFeaturedStep('next')}
                 disabled={safeFeaturedSlide >= totalFeaturedSlides - 1}
                 aria-label="Koleksi unggulan berikutnya"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#001743] shadow-2xs transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#001743] shadow-pill transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
-          </div>
+          </ScrollReveal>
 
           <div
             key={`${safeFeaturedSlide}-${featuredPerView}`}
@@ -401,9 +402,15 @@ export function PublicCatalogPage() {
                   : ''
             }`}
           >
-            {visibleFeaturedBooks.map((book) => (
-              <FeaturedBookCard key={book.id} book={book} interactive3D />
-            ))}
+            {visibleFeaturedBooks.map((book, idx) =>
+              slideDir ? (
+                <FeaturedBookCard key={book.id} book={book} interactive3D />
+              ) : (
+                <ScrollReveal key={book.id} delayMs={idx * 55} className="flex flex-col">
+                  <FeaturedBookCard book={book} interactive3D className="flex-1" />
+                </ScrollReveal>
+              )
+            )}
           </div>
         </section>
       )}
@@ -414,8 +421,8 @@ export function PublicCatalogPage() {
         ref={catalogRef}
         className="scroll-mt-16 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 flex-1"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-          <div>
+        <ScrollReveal className="flex items-end justify-between gap-4 mb-6">
+          <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
               Eksplorasi Inventaris
             </p>
@@ -424,11 +431,11 @@ export function PublicCatalogPage() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <div
               role="group"
               aria-label="Mode tampilan katalog"
-              className="relative inline-grid grid-cols-2 rounded-full border border-slate-200 bg-white p-1 shadow-2xs"
+              className="relative inline-grid grid-cols-2 rounded-full bg-white p-1 shadow-card"
             >
               {/* Animated sliding active pill */}
               <span
@@ -439,36 +446,38 @@ export function PublicCatalogPage() {
               />
               <button
                 type="button"
+                aria-label="Tampilan Grid"
+                title="Tampilan Grid"
                 aria-pressed={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
-                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors duration-200 ${
+                className={`relative z-10 inline-flex h-8 w-9 items-center justify-center rounded-full cursor-pointer transition-colors duration-200 ${
                   viewMode === 'grid'
                     ? 'text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <LayoutGrid className="h-3.5 w-3.5" />
-                Grid
+                <LayoutGrid className="h-4 w-4" />
               </button>
               <button
                 type="button"
+                aria-label="Tampilan Daftar"
+                title="Tampilan Daftar"
                 aria-pressed={viewMode === 'list'}
                 onClick={() => setViewMode('list')}
-                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors duration-200 ${
+                className={`relative z-10 inline-flex h-8 w-9 items-center justify-center rounded-full cursor-pointer transition-colors duration-200 ${
                   viewMode === 'list'
                     ? 'text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <List className="h-3.5 w-3.5" />
-                Daftar
+                <List className="h-4 w-4" />
               </button>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Filter Toolbar — Max 2 rows on mobile/tablet, 1 row on desktop */}
-        <div className="mb-2.5 rounded-md bg-white px-2.5 sm:px-3 py-2.5 shadow-xs ring-1 ring-slate-200/80">
+        <ScrollReveal delayMs={70} className="mb-0.5 rounded-md bg-white px-2.5 sm:px-3 py-2.5 shadow-card">
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-12">
             <div className="flex items-center gap-1.5 lg:col-span-5">
               <div className="relative min-w-0 flex-1">
@@ -570,10 +579,11 @@ export function PublicCatalogPage() {
               </div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Category Filter Tabs — Always 1 Single Row */}
-        <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 mb-6">
+        <ScrollReveal delayMs={130}>
+          <div className="no-scrollbar -mx-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pt-2.5 pb-4 mb-3">
           <button
             type="button"
             onClick={() => {
@@ -582,8 +592,8 @@ export function PublicCatalogPage() {
             }}
             className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
               category === 'all'
-                ? 'bg-[#001743] text-white shadow-xs'
-                : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
+                ? 'bg-[#001743] text-white shadow-pill-active'
+                : 'bg-white text-slate-700 shadow-pill hover:bg-slate-50'
             }`}
           >
             Semua ({(stats?.totalBooks ?? 1000).toLocaleString('id-ID')})
@@ -600,15 +610,16 @@ export function PublicCatalogPage() {
                 }}
                 className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
                   category === cat
-                    ? 'bg-[#001743] text-white shadow-xs'
-                    : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
+                    ? 'bg-[#001743] text-white shadow-pill-active'
+                    : 'bg-white text-slate-700 shadow-pill hover:bg-slate-50'
                 }`}
               >
                 {cat} {count > 0 ? `(${count})` : ''}
               </button>
             )
           })}
-        </div>
+          </div>
+        </ScrollReveal>
 
         {/* Book Listing */}
         {loadingBooks ? (
@@ -622,7 +633,7 @@ export function PublicCatalogPage() {
             ))}
           </div>
         ) : books.length === 0 ? (
-          <div className="rounded-2xl bg-white px-6 py-16 text-center ring-1 ring-slate-200/80">
+          <ScrollReveal className="rounded-2xl bg-white px-6 py-16 text-center shadow-card">
             <BookOpen className="mx-auto h-12 w-12 text-slate-300" />
             <h3 className="mt-4 text-lg font-bold text-slate-900">Buku tidak ditemukan</h3>
             <p className="mt-1.5 text-sm text-slate-500 max-w-md mx-auto">
@@ -636,20 +647,22 @@ export function PublicCatalogPage() {
             >
               Reset Filter Pencarian
             </button>
-          </div>
+          </ScrollReveal>
         ) : viewMode === 'grid' ? (
           <div
             key="view-grid"
-            className="catalog-view-enter grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+            className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
           >
-            {books.map((book) => (
-              <FeaturedBookCard key={book.id} book={book} />
+            {books.map((book, idx) => (
+              <ScrollReveal key={book.id} delayMs={(idx % 5) * 45} className="flex flex-col">
+                <FeaturedBookCard book={book} className="flex-1" />
+              </ScrollReveal>
             ))}
           </div>
         ) : (
-          <div
+          <ScrollReveal
             key="view-list"
-            className="catalog-view-enter overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"
+            className="overflow-hidden rounded-2xl bg-white shadow-card"
           >
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -705,7 +718,7 @@ export function PublicCatalogPage() {
                         <Link
                           to={getBookDetailPath(book)}
                           onClick={(e) => handleListBookClick(e, book)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#001743] hover:bg-slate-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#001743] shadow-pill hover:bg-slate-50 transition-colors"
                         >
                           Detail
                           <ArrowRight className="h-3.5 w-3.5" />
@@ -716,11 +729,11 @@ export function PublicCatalogPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </ScrollReveal>
         )}
 
         {/* Pagination */}
-        <div className="mt-8">
+        <ScrollReveal delayMs={60} className="mt-8">
           <Pagination
             page={page}
             totalPages={totalPages}
@@ -731,14 +744,14 @@ export function PublicCatalogPage() {
               scrollToCatalog()
             }}
           />
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* About Section */}
       <section id="tentang" className="scroll-mt-16 border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
+            <ScrollReveal className="lg:col-span-7">
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077D7]">
                 Latar Belakang &amp; Pengembangan
               </p>
@@ -765,23 +778,23 @@ export function PublicCatalogPage() {
                   integrasi database.
                 </p>
               </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="flex flex-col items-center justify-center lg:col-span-5">
+            <ScrollReveal delayMs={130} className="flex flex-col items-center justify-center lg:col-span-5">
               <div className="w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[360px]">
                 <NomporejoMap />
-                <p className="mt-3 text-right text-[11px] font-medium tracking-wide text-slate-400">
+                <p className="relative z-10 mt-5 text-right text-[11px] font-medium tracking-wide text-slate-400">
                   *Peta Wilayah Kalurahan Nomporejo
                 </p>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
       {/* Footer & Informasi Layanan */}
       <footer className="bg-[#001743] text-blue-100/80">
-        <div className="mx-auto flex flex-col justify-between gap-6 max-w-7xl px-4 py-9 sm:px-6 md:flex-row md:items-center lg:px-8">
+        <ScrollReveal className="mx-auto flex flex-col justify-between gap-6 max-w-7xl px-4 py-9 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div className="flex items-center gap-4">
             <img
               src="/images/logo.png"
@@ -811,7 +824,7 @@ export function PublicCatalogPage() {
               <span>{settings?.open_hours || 'Senin – Sabtu, 08.00 – 15.00 WIB'}</span>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </footer>
     </div>
   )
