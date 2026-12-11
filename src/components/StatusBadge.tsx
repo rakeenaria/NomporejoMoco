@@ -2,16 +2,30 @@ import { Database, HardDrive } from 'lucide-react'
 import { isSupabaseConfigured } from '../lib/supabase'
 import type { BookStatus } from '../types/library'
 
-export function BookStatusBadge({ status }: { status: BookStatus }) {
+export function BookStatusBadge({
+  status,
+  flat = false,
+}: {
+  status: BookStatus
+  flat?: boolean
+}) {
   if (status === 'available') {
     return (
-      <span className="inline-flex items-center border-r-[3px] border-r-[#0F6B4D] bg-white px-2 py-0.5 rounded-[3px] text-[11px] font-semibold tracking-[0.02em] text-[#0D4F3A] shadow-pill">
+      <span
+        className={`inline-flex items-center border-r-[3px] border-r-[#0F6B4D] bg-white px-2 py-0.5 rounded-[3px] text-[11px] font-semibold tracking-[0.02em] text-[#0D4F3A] ${
+          flat ? 'border border-slate-200/90' : 'shadow-pill'
+        }`}
+      >
         Tersedia
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center border-r-[3px] border-r-[#C2590C] bg-[#FFFDF9] px-2 py-0.5 rounded-[3px] text-[11px] font-semibold tracking-[0.02em] text-[#8A3B08] shadow-pill">
+    <span
+      className={`inline-flex items-center border-r-[3px] border-r-[#C2590C] bg-[#FFFDF9] px-2 py-0.5 rounded-[3px] text-[11px] font-semibold tracking-[0.02em] text-[#8A3B08] ${
+        flat ? 'border border-amber-900/15' : 'shadow-pill'
+      }`}
+    >
       Dipinjam
     </span>
   )

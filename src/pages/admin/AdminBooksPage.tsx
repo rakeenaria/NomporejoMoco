@@ -132,10 +132,6 @@ export function AdminBooksPage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-[#001743]">
             Daftar Koleksi Buku
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Kelola seluruh {total.toLocaleString('id-ID')} judul inventaris buku Perpustakaan Desa
-            Nomporejo.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -159,15 +155,15 @@ export function AdminBooksPage() {
 
       {/* Filters Toolbar */}
       <div className="rounded-2xl bg-white p-4 shadow-card space-y-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="relative lg:col-span-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-12">
+          <div className="relative col-span-2 lg:col-span-4">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Cari judul, penulis, atau no. inventaris..."
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-8 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-8 text-sm focus:border-[#0077D7] focus:outline-none"
             />
             {searchInput && (
               <button
@@ -180,14 +176,14 @@ export function AdminBooksPage() {
             )}
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <select
               value={category}
               onChange={(e) => {
                 setCategory(e.target.value)
                 setPage(1)
               }}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
+              className="h-10 w-full min-w-0 truncate rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3 text-xs sm:text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
             >
               <option value="all">Semua Kategori</option>
               {BOOK_CATEGORIES.map((cat) => (
@@ -198,14 +194,14 @@ export function AdminBooksPage() {
             </select>
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <select
               value={shelfCode}
               onChange={(e) => {
                 setShelfCode(e.target.value)
                 setPage(1)
               }}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
+              className="h-10 w-full min-w-0 truncate rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3 text-xs sm:text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
             >
               <option value="all">Semua Rak</option>
               {SHELF_OPTIONS.map((s) => (
@@ -216,14 +212,14 @@ export function AdminBooksPage() {
             </select>
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <select
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value as 'all' | BookStatus)
                 setPage(1)
               }}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
+              className="h-10 w-full min-w-0 truncate rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3 text-xs sm:text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
             >
               <option value="all">Semua Status</option>
               <option value="available">Tersedia</option>
@@ -231,14 +227,14 @@ export function AdminBooksPage() {
             </select>
           </div>
 
-          <div className="lg:col-span-2 flex items-center gap-2">
+          <div className="min-w-0 lg:col-span-2 flex items-center gap-2">
             <select
               value={sort}
               onChange={(e) => {
                 setSort(e.target.value as BookSortOption)
                 setPage(1)
               }}
-              className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
+              className="h-10 w-full min-w-0 flex-1 truncate rounded-xl border border-slate-200 bg-white px-2.5 text-xs sm:text-sm text-slate-700 focus:border-[#0077D7] focus:outline-none"
             >
               <option value="id_asc">No. Inventaris</option>
               <option value="newest">Terbaru</option>
@@ -264,12 +260,14 @@ export function AdminBooksPage() {
             )}
           </div>
 
-          <div className="inline-flex rounded-lg p-0.5 bg-[#F8F7F4]">
+          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-white">
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                viewMode === 'table' ? 'bg-white text-[#001743] shadow-pill' : 'text-slate-500'
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-[#001743] text-white'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -278,8 +276,10 @@ export function AdminBooksPage() {
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                viewMode === 'grid' ? 'bg-white text-[#001743] shadow-pill' : 'text-slate-500'
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-[#001743] text-white'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -322,7 +322,11 @@ export function AdminBooksPage() {
                   <tr key={book.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <BookCover book={book} size="sm" className="h-12 w-9 shrink-0 rounded" />
+                        <BookCover
+                          book={book}
+                          size="sm"
+                          className="h-12 w-9 shrink-0 rounded !shadow-none"
+                        />
                         <div className="min-w-0 max-w-xs">
                           <Link
                             to={getBookDetailPath(book)}
@@ -349,7 +353,7 @@ export function AdminBooksPage() {
                       <span className="block text-[11px] text-slate-400">{book.box_group}</span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <BookStatusBadge status={book.status} />
+                      <BookStatusBadge status={book.status} flat />
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
@@ -400,18 +404,18 @@ export function AdminBooksPage() {
               className="flex flex-col rounded-2xl bg-white p-3 shadow-card"
             >
               <Link to={getBookDetailPath(book)} className="aspect-[3/4] w-full overflow-hidden rounded-xl">
-                <BookCover book={book} className="h-full w-full" />
+                <BookCover book={book} className="h-full w-full !shadow-none" />
               </Link>
               <div className="mt-3 flex-1 flex flex-col">
                 <div className="flex items-center justify-between gap-1 mb-1">
                   <span className="text-[10px] font-mono text-slate-400">{book.inventory_no}</span>
-                  <BookStatusBadge status={book.status} />
+                  <BookStatusBadge status={book.status} flat />
                 </div>
                 <h3 className="text-xs font-bold text-slate-900 line-clamp-2">{book.title}</h3>
                 <div className="mt-auto pt-3 flex items-center gap-1.5">
                   <Link
                     to={`/admin/buku/${book.id}/edit`}
-                    className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-white py-1.5 text-xs font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     Edit
@@ -419,7 +423,7 @@ export function AdminBooksPage() {
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(book)}
-                    className="rounded-lg bg-rose-50 p-1.5 text-rose-600 shadow-pill hover:bg-rose-100 transition-colors cursor-pointer"
+                    className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer"
                     title="Hapus buku"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

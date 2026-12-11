@@ -155,9 +155,6 @@ export function AdminBorrowingsPage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-[#001743]">
             Sirkulasi &amp; Pinjam Buku
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Catat peminjaman warga Desa Nomporejo, pantau jatuh tempo, dan proses pengembalian buku.
-          </p>
         </div>
 
         <button
@@ -172,7 +169,7 @@ export function AdminBorrowingsPage() {
 
       {/* Tabs & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-card">
-        <div className="inline-flex rounded-xl bg-[#F8F7F4] p-1 self-start">
+        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 self-start">
           {(
             [
               { id: 'borrowed', label: 'Sedang Dipinjam' },
@@ -184,10 +181,10 @@ export function AdminBorrowingsPage() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 tab === item.id
-                  ? 'bg-white text-[#001743] shadow-pill'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#001743] text-white'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
               {item.label}
@@ -202,7 +199,7 @@ export function AdminBorrowingsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama warga, dusun, buku..."
-            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 text-sm focus:border-[#0077D7] focus:bg-white focus:outline-none"
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm focus:border-[#0077D7] focus:outline-none"
           />
         </div>
       </div>
@@ -289,17 +286,17 @@ export function AdminBorrowingsPage() {
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
                         {item.status === 'returned' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 shadow-pill">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Dikembalikan
                           </span>
                         ) : overdue > 0 ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 shadow-pill">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
                             <Clock className="h-3.5 w-3.5" />
                             Terlambat {overdue} hr
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 shadow-pill">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
                             Dipinjam
                           </span>
                         )}
@@ -337,12 +334,7 @@ export function AdminBorrowingsPage() {
         >
           <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#001743]">Catat Peminjaman Baru</h2>
-                <p className="text-xs text-slate-500">
-                  Pilih buku yang tersedia dan lengkapi identitas warga peminjam.
-                </p>
-              </div>
+              <h2 className="text-lg font-extrabold text-[#001743]">Catat Peminjaman Baru</h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
@@ -360,7 +352,7 @@ export function AdminBorrowingsPage() {
                   <span className="text-rose-500">*</span>
                 </label>
                 {selectedBook ? (
-                  <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50/80 px-3.5 py-2.5 shadow-pill">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-slate-900 truncate">
                         {selectedBook.title}
@@ -389,10 +381,10 @@ export function AdminBorrowingsPage() {
                         value={bookQuery}
                         onChange={(e) => setBookQuery(e.target.value)}
                         placeholder="Ketik judul atau nomor inventaris..."
-                        className="h-11 w-full rounded-xl bg-[#F8F7F4] pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm focus:border-[#0077D7] focus:outline-none transition-colors"
                       />
                     </div>
-                    <div className="max-h-40 overflow-y-auto rounded-xl divide-y divide-slate-100 bg-white shadow-card">
+                    <div className="max-h-40 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 bg-white">
                       {bookSuggestions.length === 0 ? (
                         <p className="p-3 text-xs text-slate-400 text-center">
                           Tidak ada buku tersedia yang cocok.
@@ -429,7 +421,7 @@ export function AdminBorrowingsPage() {
                   value={borrowerName}
                   onChange={(e) => setBorrowerName(e.target.value)}
                   placeholder="Contoh: Siti Rahmawati"
-                  className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#0077D7] focus:outline-none transition-colors"
                 />
               </div>
 
@@ -444,7 +436,7 @@ export function AdminBorrowingsPage() {
                     value={borrowerDusun}
                     onChange={(e) => setBorrowerDusun(e.target.value)}
                     placeholder="Dusun Nomporejo RT 02/01"
-                    className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#0077D7] focus:outline-none transition-colors"
                   />
                 </div>
                 <div>
@@ -456,7 +448,7 @@ export function AdminBorrowingsPage() {
                     value={borrowerPhone}
                     onChange={(e) => setBorrowerPhone(e.target.value)}
                     placeholder="0812-xxxx-xxxx"
-                    className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#0077D7] focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -472,7 +464,7 @@ export function AdminBorrowingsPage() {
                     max={30}
                     value={loanDays}
                     onChange={(e) => setLoanDays(Number(e.target.value))}
-                    className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#0077D7] focus:outline-none transition-colors"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -484,7 +476,7 @@ export function AdminBorrowingsPage() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Misal: Untuk kegiatan PAUD / tugas sekolah"
-                    className="h-11 w-full rounded-xl bg-[#F8F7F4] px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077D7]/35 transition-colors"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#0077D7] focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -493,7 +485,7 @@ export function AdminBorrowingsPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>

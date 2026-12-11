@@ -94,33 +94,30 @@ export function AdminOverviewPage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-[#001743]">
             Ringkasan Perpustakaan
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Pantau koleksi 1.000 buku bantuan Perpusnas RI dan sirkulasi peminjaman Desa Nomporejo.
-          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             disabled={exporting}
             onClick={handleExport}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-2 whitespace-nowrap rounded-xl bg-white px-2 min-[400px]:px-2.5 sm:px-4 py-2 sm:py-2.5 text-[10.5px] min-[400px]:text-[11px] sm:text-xs font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
             {exporting ? 'Mengekspor...' : 'Export CSV'}
           </button>
           <Link
             to="/admin/peminjaman"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-xs font-semibold text-[#0077D7] shadow-pill hover:bg-blue-100 transition-colors"
+            className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-2 whitespace-nowrap rounded-xl bg-blue-50 px-2 min-[400px]:px-2.5 sm:px-4 py-2 sm:py-2.5 text-[10.5px] min-[400px]:text-[11px] sm:text-xs font-semibold text-[#0077D7] shadow-pill hover:bg-blue-100 transition-colors"
           >
-            <HandHelping className="h-4 w-4" />
+            <HandHelping className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
             Catat Peminjaman
           </Link>
           <Link
             to="/admin/buku/tambah"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#001743] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A255C] transition-colors shadow-xs"
+            className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-2 whitespace-nowrap rounded-xl bg-[#001743] px-2 min-[400px]:px-2.5 sm:px-4 py-2 sm:py-2.5 text-[10.5px] min-[400px]:text-[11px] sm:text-xs font-semibold text-white hover:bg-[#0A255C] transition-colors shadow-xs"
           >
-            <BookPlus className="h-4 w-4" />
+            <BookPlus className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
             Tambah Buku
           </Link>
         </div>
@@ -201,12 +198,7 @@ export function AdminOverviewPage() {
         {/* Category Distribution Bar Chart */}
         <div className="lg:col-span-8 rounded-2xl bg-white p-6 shadow-card">
           <div className="flex items-center justify-between mb-5">
-            <div>
-              <h2 className="text-base font-bold text-[#001743]">Distribusi Buku per Kategori</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Klasifikasi otomatis berdasarkan judul koleksi Perpustakaan Nasional RI
-              </p>
-            </div>
+            <h2 className="text-base font-bold text-[#001743]">Distribusi Buku per Kategori</h2>
             <Link
               to="/admin/buku"
               className="text-xs font-semibold text-[#0077D7] hover:text-[#001743] inline-flex items-center gap-1"
@@ -261,15 +253,12 @@ export function AdminOverviewPage() {
         </div>
 
         {/* Shelf / Kardus Breakdown */}
-        <div className="lg:col-span-4 rounded-2xl bg-white p-6 shadow-card flex flex-col justify-between">
+        <div className="lg:col-span-4 rounded-2xl bg-white p-6 shadow-card">
           <div>
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-[#0077D7]" />
               <h2 className="text-base font-bold text-[#001743]">Sebaran Rak &amp; Kardus</h2>
             </div>
-            <p className="text-xs text-slate-500">
-              Pemetaan fisik dari daftar kardus bantuan Perpusnas RI 2024
-            </p>
 
             <div className="mt-6 space-y-5">
               {stats.shelves.map((shelf) => {
@@ -297,29 +286,13 @@ export function AdminOverviewPage() {
               })}
             </div>
           </div>
-
-          <div className="mt-6 rounded-xl bg-[#F8F7F4] p-4 text-xs text-slate-600">
-            <p className="font-semibold text-[#001743]">Sumber Inventaris Asli</p>
-            <p className="mt-1 leading-relaxed">
-              Diekstrak langsung dari file Excel resmi{' '}
-              <code className="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded shadow-pill">
-                daftar buku bantuan perpusnas.xlsx
-              </code>{' '}
-              (Total 1.000 eksemplar).
-            </p>
-          </div>
         </div>
       </div>
 
       {/* Recent Borrowings Table */}
       <div className="rounded-2xl bg-white shadow-card overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <div>
-            <h2 className="text-base font-bold text-[#001743]">Aktivitas Peminjaman Terbaru</h2>
-            <p className="text-xs text-slate-500">
-              Riwayat sirkulasi peminjaman dan pengembalian oleh warga Desa Nomporejo
-            </p>
-          </div>
+          <h2 className="text-base font-bold text-[#001743]">Aktivitas Peminjaman Terbaru</h2>
           <Link
             to="/admin/peminjaman"
             className="text-xs font-semibold text-[#0077D7] hover:text-[#001743] inline-flex items-center gap-1"
@@ -365,15 +338,15 @@ export function AdminOverviewPage() {
                     </td>
                     <td className="px-6 py-3.5 whitespace-nowrap">
                       {br.status === 'returned' ? (
-                        <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 shadow-pill">
+                        <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                           Dikembalikan
                         </span>
                       ) : overdue > 0 ? (
-                        <span className="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 shadow-pill">
+                        <span className="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
                           Terlambat {overdue} hari
                         </span>
                       ) : (
-                        <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 shadow-pill">
+                        <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
                           Dipinjam
                         </span>
                       )}

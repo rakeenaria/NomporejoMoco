@@ -60,7 +60,7 @@ export function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-pill hover:bg-slate-50 transition-colors cursor-pointer"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
           >
             {cancelLabel}
           </button>
@@ -68,7 +68,7 @@ export function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm cursor-pointer disabled:opacity-60 ${
+            className={`rounded-xl px-4 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-60 ${
               danger
                 ? 'bg-rose-600 hover:bg-rose-700'
                 : 'bg-[#001743] hover:bg-[#0A255C]'
