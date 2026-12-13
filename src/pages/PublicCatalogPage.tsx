@@ -328,7 +328,7 @@ export function PublicCatalogPage() {
             </div>
 
             {/* Right Column: Interactive 3D Rotatable Book */}
-            <div className="flex justify-center lg:col-span-5">
+            <div className="order-first flex justify-center lg:order-0 lg:col-span-5">
               <HeroBook3D books={heroBooks} />
             </div>
           </div>

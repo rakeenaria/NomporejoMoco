@@ -190,29 +190,28 @@ export function BookDetailPage() {
     <div className="min-h-screen flex flex-col bg-[#F8F7F4]">
       {/* Simple Top Bar */}
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto grid h-16 max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-6">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 justify-self-start py-2 text-sm font-semibold text-slate-700 hover:text-[#001743] transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
-            Kembali
+            {/* Very narrow phones show only the arrow so the logo stays centered */}
+            <span className="max-[359px]:sr-only">Kembali</span>
           </button>
 
-          <Link to="/" className="flex items-center gap-2.5">
-            <img src="/images/logo.png" alt="Logo" className="h-8 w-8 object-contain" />
-            <span className="font-bold text-[#001743] text-sm sm:text-base">Nomporejo Moco</span>
+          <Link to="/" className="flex items-center gap-2 sm:gap-2.5">
+            <img src="/images/logo.png" alt="Logo" className="h-7 w-7 sm:h-8 sm:w-8 object-contain" />
+            <span className="whitespace-nowrap font-bold text-[#001743] text-sm sm:text-base">Nomporejo Moco</span>
           </Link>
 
-          <div className="flex items-center gap-3">
-            <Link
-              to="/#katalog"
-              className="text-xs sm:text-sm font-semibold text-[#0077D7] hover:text-[#001743] transition-colors"
-            >
-              Katalog
-            </Link>
-          </div>
+          <Link
+            to="/#katalog"
+            className="justify-self-end py-2 text-sm font-semibold text-[#0077D7] hover:text-[#001743] transition-colors"
+          >
+            Katalog
+          </Link>
         </div>
       </header>
 

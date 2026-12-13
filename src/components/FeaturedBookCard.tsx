@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from 'react'
+import { useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { BookCover } from './BookCover'
 import { BookStatusBadge } from './StatusBadge'
@@ -76,14 +76,15 @@ export function FeaturedBookCard({
     )
   }
 
-  const handleMouseEnter = () => {
-    if (!interactive3D) return
+  // Hover tilt is for mouse only: on touch screens a tap would leave the book stuck lifted.
+  const handlePointerEnter = (e: PointerEvent<HTMLAnchorElement>) => {
+    if (!interactive3D || e.pointerType !== 'mouse') return
     setHovered(true)
     setTilt({ rx: 4, ry: -14, gx: 35, gy: 30 })
   }
 
-  const handleMouseMove = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!interactive3D) return
+  const handlePointerMove = (e: PointerEvent<HTMLAnchorElement>) => {
+    if (!interactive3D || e.pointerType !== 'mouse') return
     const rect = e.currentTarget.getBoundingClientRect()
     const px = (e.clientX - rect.left) / rect.width
     const py = (e.clientY - rect.top) / rect.height
@@ -99,7 +100,7 @@ export function FeaturedBookCard({
     })
   }
 
-  const handleMouseLeave = () => {
+  const handlePointerLeave = () => {
     if (!interactive3D) return
     setHovered(false)
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 })
@@ -110,9 +111,9 @@ export function FeaturedBookCard({
       to={getBookDetailPath(book)}
       draggable={false}
       onClick={handleLinkClick}
-      onMouseEnter={handleMouseEnter}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       className={`group relative z-0 hover:z-20 flex flex-col focus:outline-none ${className}`}
     >
       {interactive3D ? (
