@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { BookCover } from './BookCover'
+import { BookCover, CoverImage } from './BookCover'
 import type { Book } from '../types/library'
 
 export interface BookVisualTheme {
@@ -160,12 +160,13 @@ export function Book3DModel({
         }}
       >
         {hasValidCover ? (
-          <img
-            src={book.cover_url!}
+          <CoverImage
+            coverUrl={book.cover_url!}
             alt={book.title}
+            display="book3d"
             loading={eagerImage ? 'eager' : undefined}
             draggable={false}
-            onError={onCoverError}
+            onFail={onCoverError}
             className="h-full w-full object-cover"
           />
         ) : (

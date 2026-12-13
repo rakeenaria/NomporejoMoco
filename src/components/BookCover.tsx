@@ -1,6 +1,45 @@
 import { useState } from 'react'
 import { BookOpen, Compass, Feather, Heart, Leaf, Sparkles, Star } from 'lucide-react'
 import type { Book } from '../types/library'
+import { getOptimizedCoverSources, type CoverDisplay } from '../utils/covers'
+
+interface CoverImageProps {
+  coverUrl: string
+  alt: string
+  display: CoverDisplay
+  className?: string
+  loading?: 'lazy' | 'eager'
+  draggable?: boolean
+  /** Called when not even the original file can be loaded. */
+  onFail?: () => void
+}
+
+/**
+ * Cover <img> that serves the small WebP copy of a local cover and falls back to the
+ * original file if that copy is missing (e.g. a new cover the script hasn't processed yet).
+ */
+export function CoverImage({ coverUrl, alt, display, onFail, ...imgProps }: CoverImageProps) {
+  const [optimizedFailedFor, setOptimizedFailedFor] = useState<string | null>(null)
+  const optimized =
+    optimizedFailedFor === coverUrl ? null : getOptimizedCoverSources(coverUrl, display)
+
+  return (
+    <img
+      {...imgProps}
+      src={optimized?.src ?? coverUrl}
+      srcSet={optimized?.srcSet}
+      sizes={optimized?.sizes}
+      alt={alt}
+      onError={() => (optimized ? setOptimizedFailedFor(coverUrl) : onFail?.())}
+    />
+  )
+}
+
+const DISPLAY_BY_SIZE: Record<NonNullable<BookCoverProps['size']>, CoverDisplay> = {
+  sm: 'thumb',
+  md: 'card',
+  lg: 'book3d',
+}
 
 interface BookCoverProps {
   book: Pick<Book, 'id' | 'title' | 'category' | 'inventory_no' | 'cover_url' | 'shelf_code'>
@@ -82,11 +121,12 @@ export function BookCover({ book, size = 'md', className = '' }: BookCoverProps)
   if (book.cover_url && !imgError) {
     return (
       <div className={`relative overflow-hidden rounded-lg bg-slate-200 shadow-sm ${className}`}>
-        <img
-          src={book.cover_url}
+        <CoverImage
+          coverUrl={book.cover_url}
           alt={book.title}
+          display={DISPLAY_BY_SIZE[size]}
           loading="lazy"
-          onError={() => setImgError(true)}
+          onFail={() => setImgError(true)}
           className="h-full w-full object-cover"
         />
         <div className="pointer-events-none absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/25 via-white/10 to-transparent" />

@@ -11,6 +11,7 @@ import {
   Hash,
   Layers,
   MapPin,
+  RefreshCw,
   Tag,
   User,
 } from 'lucide-react'
@@ -19,6 +20,7 @@ import { HeroBook3D } from '../components/HeroBook3D'
 import { BookStatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
 import { useBookTransition } from '../context/BookTransitionContext'
+import { cachedQuery } from '../lib/queryCache'
 import { getBookById, getRelatedBooks, getSettings } from '../services/libraryService'
 import type { Book, LibrarySettings } from '../types/library'
 import { buildBookSlug, getBookDetailPath, parseBookIdFromSlug } from '../utils/formatters'
@@ -50,6 +52,8 @@ export function BookDetailPage() {
   const [relatedLoaded, setRelatedLoaded] = useState(false)
   const [settings, setSettings] = useState<LibrarySettings | null>(null)
   const [loading, setLoading] = useState(!preloadedBook)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadToken, setReloadToken] = useState(0)
 
   const activeBook = book?.id === numericId ? book : preloadedBook
   const activeBookId = activeBook?.id ?? null
@@ -89,16 +93,26 @@ export function BookDetailPage() {
     }
     setRelated([])
     setRelatedLoaded(false)
+    setLoadFailed(false)
 
-    Promise.all([getBookById(numericId), getSettings()])
+    // Cached, so going back and forth between books doesn't refetch the same data.
+    Promise.all([
+      cachedQuery(`book:${numericId}`, () => getBookById(numericId)),
+      cachedQuery('settings', getSettings),
+    ])
       .then(async ([found, cfg]) => {
         if (cancelled) return
         setBook(found)
         setSettings(cfg)
         if (found) {
-          const rel = await getRelatedBooks(found.category, found.id)
+          const rel = await cachedQuery(`related:${found.category}:${found.id}`, () =>
+            getRelatedBooks(found.category, found.id)
+          ).catch(() => []) // related books are optional; just hide the section
           if (!cancelled) setRelated(rel)
         }
+      })
+      .catch(() => {
+        if (!cancelled) setLoadFailed(true)
       })
       .finally(() => {
         if (!cancelled) {
@@ -110,7 +124,7 @@ export function BookDetailPage() {
     return () => {
       cancelled = true
     }
-  }, [numericId, preloadedBook])
+  }, [numericId, preloadedBook, reloadToken])
 
   useEffect(() => {
     if (!activeBook || activeBook.id !== numericId) return
@@ -142,10 +156,24 @@ export function BookDetailPage() {
       <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center p-4">
         <div className="max-w-md w-full rounded-3xl bg-white p-8 text-center shadow-card">
           <BookOpen className="mx-auto h-12 w-12 text-slate-300" />
-          <h1 className="mt-4 text-xl font-bold text-slate-900">Buku tidak ditemukan</h1>
+          <h1 className="mt-4 text-xl font-bold text-slate-900">
+            {loadFailed ? 'Data buku gagal dimuat' : 'Buku tidak ditemukan'}
+          </h1>
           <p className="mt-2 text-sm text-slate-500">
-            Data buku yang Anda cari mungkin telah dihapus atau tautan buku tidak valid.
+            {loadFailed
+              ? 'Koneksi ke server sedang bermasalah. Periksa koneksi internet Anda, lalu coba lagi.'
+              : 'Data buku yang Anda cari mungkin telah dihapus atau tautan buku tidak valid.'}
           </p>
+          {loadFailed && (
+            <button
+              type="button"
+              onClick={() => setReloadToken((n) => n + 1)}
+              className="mt-6 mr-2 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#001743] shadow-pill hover:bg-slate-50 cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Coba Lagi
+            </button>
+          )}
           <Link
             to="/#katalog"
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#001743] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0A255C]"

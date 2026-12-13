@@ -1,5 +1,5 @@
-import rawBooksData from '../data/books.json'
 import { createInitialDemoBorrowings, DEFAULT_SETTINGS } from '../data/demoSeed'
+import { invalidateCache } from '../lib/queryCache'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import type {
   AdminUser,
@@ -21,13 +21,22 @@ const STORAGE_KEYS = {
   DEMO_AUTH: 'nomporejo_moco_demo_admin_v1',
 }
 
-const INITIAL_BOOKS = rawBooksData as Book[]
+// The 1.000-book seed (~600 KB) is only needed in demo mode, so it is loaded on demand
+// instead of being bundled into the JavaScript every visitor downloads.
+let initialBooksPromise: Promise<Book[]> | null = null
+
+function loadInitialBooks(): Promise<Book[]> {
+  if (!initialBooksPromise) {
+    initialBooksPromise = import('../data/books.json').then((module) => module.default as Book[])
+  }
+  return initialBooksPromise
+}
 
 // ---------------------------------------------------------------------------
 // Local Demo Storage Helpers
 // ---------------------------------------------------------------------------
 
-function readLocalBooks(): Book[] {
+async function readLocalBooks(): Promise<Book[]> {
   try {
     const stored = localStorage.getItem(STORAGE_KEYS.BOOKS)
     if (stored) {
@@ -37,7 +46,7 @@ function readLocalBooks(): Book[] {
   } catch {
     // fallback to initial seed
   }
-  return INITIAL_BOOKS.map((b) => ({ ...b }))
+  return (await loadInitialBooks()).map((b) => ({ ...b }))
 }
 
 function writeLocalBooks(books: Book[]): void {
@@ -106,13 +115,49 @@ async function fileToCompressedDataUrl(file: File): Promise<string> {
   })
 }
 
+// Covers are shown at most ~300px wide (~800px on retina screens). Shrinking uploads keeps
+// a 3 MB phone photo from slowing down the catalog for every visitor.
+const UPLOAD_COVER_MAX_WIDTH = 800
+
+async function compressCoverForUpload(file: File): Promise<Blob> {
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const img = new Image()
+    img.src = objectUrl
+    await img.decode()
+    const scale = Math.min(1, UPLOAD_COVER_MAX_WIDTH / img.naturalWidth)
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.naturalWidth * scale)
+    canvas.height = Math.round(img.naturalHeight * scale)
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return file
+    ctx.fillStyle = '#ffffff' // JPEG has no transparency; avoid black backgrounds
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.85)
+    )
+    return blob && blob.size < file.size ? blob : file
+  } catch {
+    return file // unreadable in the browser: upload the original
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
+
 async function uploadCoverImage(file: File): Promise<string> {
   if (isSupabaseConfigured && supabase) {
-    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+    const body = await compressCoverForUpload(file)
+    const ext = body === file ? file.name.split('.').pop()?.toLowerCase() || 'jpg' : 'jpg'
     const fileName = `cover-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+    // File names are unique, so browsers may cache them for a year.
     const { error: uploadError } = await supabase.storage
       .from('book-covers')
-      .upload(fileName, file, { cacheControl: '3600', upsert: false })
+      .upload(fileName, body, {
+        cacheControl: '31536000',
+        contentType: body.type || undefined,
+        upsert: false,
+      })
     if (uploadError) {
       throw new Error(`Gagal mengunggah cover ke Supabase Storage: ${uploadError.message}`)
     }
@@ -250,7 +295,7 @@ export async function getBooks(filters: BookFilters = {}): Promise<PaginatedBook
   }
 
   // Local Demo Mode (1.000 real books)
-  let books = readLocalBooks()
+  let books = await readLocalBooks()
   if (search) {
     const q = search.toLowerCase()
     books = books.filter(
@@ -297,7 +342,7 @@ export async function getBookById(id: number): Promise<Book | null> {
     if (error) throw new Error(error.message)
     return (data as Book) || null
   }
-  return readLocalBooks().find((b) => b.id === id) || null
+  return (await readLocalBooks()).find((b) => b.id === id) || null
 }
 
 export async function getFeaturedBooks(): Promise<Book[]> {
@@ -307,15 +352,11 @@ export async function getFeaturedBooks(): Promise<Book[]> {
       .from('books')
       .select('*')
       .in('id', featuredIds)
-    if (!error && data && data.length > 0) {
-      const byId = new Map((data as Book[]).map((b) => [b.id, b]))
-      const ordered = featuredIds
-        .map((id) => byId.get(id))
-        .filter((b): b is Book => Boolean(b))
-      return ordered.length > 0 ? ordered : (data as Book[])
-    }
+    if (error) throw new Error(`Gagal memuat koleksi unggulan: ${error.message}`)
+    const byId = new Map((data as Book[]).map((b) => [b.id, b]))
+    return featuredIds.map((id) => byId.get(id)).filter((b): b is Book => Boolean(b))
   }
-  const all = readLocalBooks()
+  const all = await readLocalBooks()
   const byId = new Map(all.map((b) => [b.id, b]))
   const picked = featuredIds.map((id) => byId.get(id)).filter((b): b is Book => Boolean(b))
   return picked.length >= 10 ? picked : all.slice(0, 10)
@@ -323,15 +364,16 @@ export async function getFeaturedBooks(): Promise<Book[]> {
 
 export async function getRelatedBooks(category: string, excludeId: number): Promise<Book[]> {
   if (isSupabaseConfigured && supabase) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('books')
       .select('*')
       .eq('category', category)
       .neq('id', excludeId)
       .limit(4)
+    if (error) throw new Error(`Gagal memuat buku terkait: ${error.message}`)
     return (data as Book[]) || []
   }
-  return readLocalBooks()
+  return (await readLocalBooks())
     .filter((b) => b.category === category && b.id !== excludeId)
     .slice(0, 4)
 }
@@ -347,7 +389,7 @@ export async function getNextInventorySuggestion(): Promise<string> {
     const nextId = ((data as { id?: number } | null)?.id ?? 1000) + 1
     return `${String(nextId).padStart(4, '0')}/A-PN/${new Date().getFullYear()}`
   }
-  const books = readLocalBooks()
+  const books = await readLocalBooks()
   const maxId = books.reduce((max, b) => Math.max(max, b.id), 0)
   return `${String(maxId + 1).padStart(4, '0')}/A-PN/${new Date().getFullYear()}`
 }
@@ -363,10 +405,11 @@ export async function createBook(input: BookInput, coverFile?: File | null): Pro
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.from('books').insert(payload).select().single()
     if (error) throw new Error(`Gagal menyimpan buku: ${error.message}`)
+    invalidateCache()
     return data as Book
   }
 
-  const books = readLocalBooks()
+  const books = await readLocalBooks()
   if (books.some((b) => b.inventory_no.toLowerCase() === payload.inventory_no.toLowerCase())) {
     throw new Error(`Nomor inventaris "${payload.inventory_no}" sudah digunakan.`)
   }
@@ -378,6 +421,7 @@ export async function createBook(input: BookInput, coverFile?: File | null): Pro
     updated_at: new Date().toISOString(),
   }
   writeLocalBooks([created, ...books])
+  invalidateCache()
   return created
 }
 
@@ -401,10 +445,11 @@ export async function updateBook(
       .select()
       .single()
     if (error) throw new Error(`Gagal memperbarui buku: ${error.message}`)
+    invalidateCache()
     return data as Book
   }
 
-  const books = readLocalBooks()
+  const books = await readLocalBooks()
   const index = books.findIndex((b) => b.id === id)
   if (index === -1) throw new Error('Buku tidak ditemukan.')
   const updated: Book = {
@@ -414,6 +459,7 @@ export async function updateBook(
   }
   books[index] = updated
   writeLocalBooks(books)
+  invalidateCache()
   return updated
 }
 
@@ -421,13 +467,15 @@ export async function deleteBook(id: number): Promise<void> {
   if (isSupabaseConfigured && supabase) {
     const { error } = await supabase.from('books').delete().eq('id', id)
     if (error) throw new Error(`Gagal menghapus buku: ${error.message}`)
+    invalidateCache()
     return
   }
 
-  const books = readLocalBooks().filter((b) => b.id !== id)
+  const books = (await readLocalBooks()).filter((b) => b.id !== id)
   writeLocalBooks(books)
   const borrowings = readLocalBorrowings().filter((br) => br.book_id !== id)
   writeLocalBorrowings(borrowings)
+  invalidateCache()
 }
 
 export async function searchAvailableBooks(queryText: string): Promise<Book[]> {
@@ -450,7 +498,7 @@ export async function searchAvailableBooks(queryText: string): Promise<Book[]> {
   }
 
   const lower = q.toLowerCase()
-  return readLocalBooks()
+  return (await readLocalBooks())
     .filter(
       (b) =>
         b.status === 'available' &&
@@ -496,7 +544,7 @@ export async function getBorrowings(
     return rows
   }
 
-  const books = readLocalBooks()
+  const books = await readLocalBooks()
   const bookMap = new Map(books.map((b) => [b.id, b]))
   let borrowings = readLocalBorrowings()
     .map<BorrowingWithBook>((br) => {
@@ -559,10 +607,11 @@ export async function createBorrowing(input: BorrowingInput): Promise<Borrowing>
     if (error) throw new Error(`Gagal mencatat peminjaman: ${error.message}`)
 
     await supabase.from('books').update({ status: 'borrowed' }).eq('id', input.book_id)
+    invalidateCache()
     return data as Borrowing
   }
 
-  const books = readLocalBooks()
+  const books = await readLocalBooks()
   const bookIndex = books.findIndex((b) => b.id === input.book_id)
   if (bookIndex === -1) throw new Error('Buku tidak ditemukan.')
   if (books[bookIndex].status === 'borrowed') {
@@ -587,6 +636,7 @@ export async function createBorrowing(input: BorrowingInput): Promise<Borrowing>
   books[bookIndex] = { ...books[bookIndex], status: 'borrowed' }
   writeLocalBooks(books)
   writeLocalBorrowings([created, ...borrowings])
+  invalidateCache()
   return created
 }
 
@@ -605,6 +655,7 @@ export async function returnBorrowing(borrowingId: number): Promise<void> {
     if (data?.book_id) {
       await supabase.from('books').update({ status: 'available' }).eq('id', data.book_id)
     }
+    invalidateCache()
     return
   }
 
@@ -616,12 +667,13 @@ export async function returnBorrowing(borrowingId: number): Promise<void> {
   borrowings[idx] = { ...borrowings[idx], status: 'returned', returned_at: returnedAt }
   writeLocalBorrowings(borrowings)
 
-  const books = readLocalBooks()
+  const books = await readLocalBooks()
   const bookIdx = books.findIndex((b) => b.id === bookId)
   if (bookIdx !== -1) {
     books[bookIdx] = { ...books[bookIdx], status: 'available' }
     writeLocalBooks(books)
   }
+  invalidateCache()
 }
 
 // ---------------------------------------------------------------------------
@@ -633,23 +685,25 @@ export async function getLibraryStats(includeBorrowings = true): Promise<Library
   let borrowings: Pick<Borrowing, 'status' | 'due_date'>[] = []
 
   if (isSupabaseConfigured && supabase) {
-    // Fetch compact columns in chunks (Supabase default max rows per call is 1000)
-    const { data: chunk1 } = await supabase
-      .from('books')
-      .select('category, shelf_code, box_group, status, quantity')
-      .range(0, 999)
-    const { data: chunk2 } = await supabase
-      .from('books')
-      .select('category, shelf_code, box_group, status, quantity')
-      .range(1000, 1999)
-    allBooks = [...((chunk1 as typeof allBooks) || []), ...((chunk2 as typeof allBooks) || [])]
+    // Fetch compact columns in parallel chunks (Supabase default max rows per call is 1000)
+    const columns = 'category, shelf_code, box_group, status, quantity'
+    const [chunk1, chunk2] = await Promise.all([
+      supabase.from('books').select(columns).range(0, 999),
+      supabase.from('books').select(columns).range(1000, 1999),
+    ])
+    const chunkError = chunk1.error ?? chunk2.error
+    if (chunkError) throw new Error(`Gagal memuat statistik koleksi: ${chunkError.message}`)
+    allBooks = [
+      ...((chunk1.data as typeof allBooks) || []),
+      ...((chunk2.data as typeof allBooks) || []),
+    ]
 
     if (includeBorrowings) {
       const { data: brData } = await supabase.from('borrowings').select('status, due_date')
       borrowings = (brData as typeof borrowings) || []
     }
   } else {
-    allBooks = readLocalBooks()
+    allBooks = await readLocalBooks()
     if (includeBorrowings) {
       borrowings = readLocalBorrowings()
     }
@@ -732,10 +786,12 @@ export async function updateSettings(input: Partial<LibrarySettings>): Promise<L
       .select()
       .single()
     if (error) throw new Error(`Gagal menyimpan pengaturan: ${error.message}`)
+    invalidateCache()
     return data as LibrarySettings
   }
 
   writeLocalSettings(updated)
+  invalidateCache()
   return updated
 }
 
@@ -745,11 +801,12 @@ export async function getAllBooksForExport(): Promise<Book[]> {
     const { data: chunk2 } = await supabase.from('books').select('*').order('id').range(1000, 1999)
     return [...((chunk1 as Book[]) || []), ...((chunk2 as Book[]) || [])]
   }
-  return readLocalBooks().sort((a, b) => a.id - b.id)
+  return (await readLocalBooks()).sort((a, b) => a.id - b.id)
 }
 
 export function resetDemoData(): void {
   localStorage.removeItem(STORAGE_KEYS.BOOKS)
   localStorage.removeItem(STORAGE_KEYS.BORROWINGS)
   localStorage.removeItem(STORAGE_KEYS.SETTINGS)
+  invalidateCache()
 }

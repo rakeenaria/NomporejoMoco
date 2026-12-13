@@ -11,8 +11,10 @@ import {
   List,
   LogIn,
   MapPin,
+  RefreshCw,
   Search,
   ShieldCheck,
+  WifiOff,
   X,
 } from 'lucide-react'
 import { BookCover } from '../components/BookCover'
@@ -25,6 +27,7 @@ import SideRays from '../components/SideRays'
 import { BookStatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
 import { useBookTransition } from '../context/BookTransitionContext'
+import { useCachedQuery } from '../lib/queryCache'
 import {
   getBooks,
   getFeaturedBooks,
@@ -35,12 +38,13 @@ import {
   BOOK_CATEGORIES,
   SHELF_OPTIONS,
   type Book,
+  type BookFilters,
   type BookSortOption,
   type BookStatus,
-  type LibrarySettings,
-  type LibraryStats,
 } from '../types/library'
 import { getBookDetailPath } from '../utils/formatters'
+
+const CATALOG_PAGE_SIZE = 20
 
 function getFeaturedPerView(width: number): number {
   if (width >= 1024) return 5
@@ -54,7 +58,6 @@ export function PublicCatalogPage() {
   const location = useLocation()
   const catalogRef = useRef<HTMLElement | null>(null)
   const handledHashKeyRef = useRef<string | null>(null)
-  const [metadataLoaded, setMetadataLoaded] = useState(false)
 
   const [featuredPerView, setFeaturedPerView] = useState(() =>
     typeof window !== 'undefined' ? getFeaturedPerView(window.innerWidth) : 5
@@ -71,14 +74,36 @@ export function PublicCatalogPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [page, setPage] = useState(1)
 
-  const [books, setBooks] = useState<Book[]>([])
-  const [totalBooks, setTotalBooks] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
-  const [loadingBooks, setLoadingBooks] = useState(true)
+  // Cached queries: when returning to this page (e.g. Back from a book detail) the data
+  // from the previous visit is shown immediately instead of reloading everything.
+  const catalogFilters: BookFilters = {
+    search: debouncedSearch,
+    category,
+    shelf_code: shelfCode,
+    status,
+    sort,
+    page,
+    pageSize: CATALOG_PAGE_SIZE,
+  }
+  const booksQuery = useCachedQuery(`books:${JSON.stringify(catalogFilters)}`, () =>
+    getBooks(catalogFilters)
+  )
+  const statsQuery = useCachedQuery('stats:public', () => getLibraryStats(false))
+  const featuredQuery = useCachedQuery('featured', getFeaturedBooks)
+  const settingsQuery = useCachedQuery('settings', getSettings)
 
-  const [featured, setFeatured] = useState<Book[]>([])
-  const [stats, setStats] = useState<LibraryStats | null>(null)
-  const [settings, setSettings] = useState<LibrarySettings | null>(null)
+  const books = booksQuery.data?.items ?? []
+  const totalBooks = booksQuery.data?.total ?? 0
+  const totalPages = booksQuery.data?.totalPages ?? 1
+  const loadingBooks = booksQuery.loading
+  const featured = featuredQuery.data ?? []
+  const stats = statsQuery.data ?? null
+  const settings = settingsQuery.data ?? null
+  const metadataLoaded = !statsQuery.loading && !featuredQuery.loading && !settingsQuery.loading
+
+  const retryAllQueries = () => {
+    for (const query of [booksQuery, statsQuery, featuredQuery, settingsQuery]) query.retry()
+  }
 
   // Debounce search query
   useEffect(() => {
@@ -88,23 +113,6 @@ export function PublicCatalogPage() {
     }, 250)
     return () => window.clearTimeout(timer)
   }, [searchInput])
-
-  // Load initial metadata (stats, featured, settings)
-  useEffect(() => {
-    Promise.all([
-      getLibraryStats(false),
-      getFeaturedBooks(),
-      getSettings(),
-    ])
-      .then(([statsRes, featuredRes, settingsRes]) => {
-        setStats(statsRes)
-        setFeatured(featuredRes)
-        setSettings(settingsRes)
-      })
-      .finally(() => {
-        setMetadataLoaded(true)
-      })
-  }, [])
 
   // Smoothly scroll to hash target (e.g. /#katalog from BookDetailPage navbar) once sections mount
   useEffect(() => {
@@ -122,33 +130,6 @@ export function PublicCatalogPage() {
     })
     return () => window.cancelAnimationFrame(rafId)
   }, [location.hash, location.key, metadataLoaded])
-
-  // Load paginated books
-  useEffect(() => {
-    let cancelled = false
-    setLoadingBooks(true)
-    getBooks({
-      search: debouncedSearch,
-      category,
-      shelf_code: shelfCode,
-      status,
-      sort,
-      page,
-      pageSize: 20,
-    })
-      .then((res) => {
-        if (cancelled) return
-        setBooks(res.items)
-        setTotalBooks(res.total)
-        setTotalPages(res.totalPages)
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingBooks(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [debouncedSearch, category, shelfCode, status, sort, page])
 
   const hasActiveFilter =
     Boolean(debouncedSearch) || category !== 'all' || shelfCode !== 'all' || status !== 'all'
@@ -632,6 +613,22 @@ export function PublicCatalogPage() {
               </div>
             ))}
           </div>
+        ) : booksQuery.error ? (
+          <div className="rounded-2xl bg-white px-6 py-16 text-center shadow-card">
+            <WifiOff className="mx-auto h-12 w-12 text-slate-300" />
+            <h3 className="mt-4 text-lg font-bold text-slate-900">Katalog gagal dimuat</h3>
+            <p className="mt-1.5 text-sm text-slate-500 max-w-md mx-auto">
+              Koneksi ke server sedang bermasalah. Periksa koneksi internet Anda, lalu coba lagi.
+            </p>
+            <button
+              type="button"
+              onClick={retryAllQueries}
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#001743] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0A255C] cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Coba Lagi
+            </button>
+          </div>
         ) : books.length === 0 ? (
           <ScrollReveal className="rounded-2xl bg-white px-6 py-16 text-center shadow-card">
             <BookOpen className="mx-auto h-12 w-12 text-slate-300" />
@@ -738,7 +735,7 @@ export function PublicCatalogPage() {
             page={page}
             totalPages={totalPages}
             totalItems={totalBooks}
-            pageSize={20}
+            pageSize={CATALOG_PAGE_SIZE}
             onPageChange={(next) => {
               setPage(next)
               scrollToCatalog()
