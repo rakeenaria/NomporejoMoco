@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { usePageSeo } from '../utils/seo'
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Ringkasan', icon: LayoutDashboard, end: true },
@@ -28,6 +29,13 @@ export function AdminLayout() {
   const { showToast } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
+
+  usePageSeo({
+    title: 'Panel Admin — Nomporejo Moco',
+    description: 'Panel manajemen koleksi dan sirkulasi Perpustakaan Desa Nomporejo.',
+    path: location.pathname,
+    robots: 'noindex, nofollow',
+  })
 
   const handleLogout = async () => {
     await logout()

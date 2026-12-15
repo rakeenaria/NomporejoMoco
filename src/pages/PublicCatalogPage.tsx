@@ -43,6 +43,7 @@ import {
   type BookStatus,
 } from '../types/library'
 import { getBookDetailPath } from '../utils/formatters'
+import { usePageSeo } from '../utils/seo'
 
 const CATALOG_PAGE_SIZE = 20
 
@@ -53,6 +54,7 @@ function getFeaturedPerView(width: number): number {
 }
 
 export function PublicCatalogPage() {
+  usePageSeo({})
   const { admin } = useAuth()
   const { startBookTransition } = useBookTransition()
   const location = useLocation()

@@ -24,6 +24,7 @@ import { cachedQuery } from '../lib/queryCache'
 import { getBookById, getRelatedBooks, getSettings } from '../services/libraryService'
 import type { Book, LibrarySettings } from '../types/library'
 import { buildBookSlug, getBookDetailPath, parseBookIdFromSlug } from '../utils/formatters'
+import { resolveAbsoluteUrl, usePageSeo, type PageSeoOptions } from '../utils/seo'
 
 interface BookDetailLocationState {
   book?: Book
@@ -60,6 +61,58 @@ export function BookDetailPage() {
   const isBookHidden = activeBookId ? isBookHiddenForTransition(activeBookId) : false
   const isBookPaused = activeBookId ? isBookPausedForTransition(activeBookId) : false
   const heroBooks = useMemo(() => (activeBook ? [activeBook] : []), [activeBook])
+
+  const pageSeo = useMemo<PageSeoOptions>(() => {
+    if (activeBook) {
+      const detailPath = getBookDetailPath(activeBook)
+      const authorPart = activeBook.author ? ` karya ${activeBook.author}` : ''
+      const yearPart = activeBook.published_year ? ` (${activeBook.published_year})` : ''
+      const summary = activeBook.description?.trim()
+        ? `${activeBook.title}${authorPart}. ${activeBook.description.trim()}`
+        : `${activeBook.title}${authorPart}${yearPart}. Kategori ${activeBook.category}, lokasi ${activeBook.shelf_code} Perpustakaan Desa Nomporejo (Nomporejo Moco).`
+      const description = summary.length > 160 ? `${summary.slice(0, 157).trimEnd()}...` : summary
+
+      return {
+        title: `${activeBook.title} — Nomporejo Moco`,
+        description,
+        path: detailPath,
+        image: activeBook.cover_url,
+        type: 'book',
+        robots: 'index, follow',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'Book',
+          name: activeBook.title,
+          author: activeBook.author ? { '@type': 'Person', name: activeBook.author } : undefined,
+          publisher: activeBook.publisher
+            ? { '@type': 'Organization', name: activeBook.publisher }
+            : undefined,
+          datePublished: activeBook.published_year ? String(activeBook.published_year) : undefined,
+          genre: activeBook.category,
+          description: activeBook.description || description,
+          image: resolveAbsoluteUrl(activeBook.cover_url),
+          url: resolveAbsoluteUrl(detailPath),
+          inLanguage: 'id',
+        },
+      }
+    }
+
+    if (!loading) {
+      return {
+        title: loadFailed
+          ? 'Data Buku Gagal Dimuat — Nomporejo Moco'
+          : 'Buku Tidak Ditemukan — Nomporejo Moco',
+        path: location.pathname,
+        robots: 'noindex, nofollow',
+      }
+    }
+
+    return {
+      path: location.pathname,
+    }
+  }, [activeBook, loading, loadFailed, location.pathname])
+
+  usePageSeo(pageSeo)
 
   // Snap scroll to top once per book navigation before paint
   useLayoutEffect(() => {

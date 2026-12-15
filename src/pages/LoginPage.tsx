@@ -3,8 +3,15 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Lock, Mail } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { usePageSeo } from '../utils/seo'
 
 export function LoginPage() {
+  usePageSeo({
+    title: 'Login Pustakawan — Nomporejo Moco',
+    description: 'Halaman login panel pustakawan Perpustakaan Desa Nomporejo.',
+    path: '/login',
+    robots: 'noindex, nofollow',
+  })
   const { admin, loginSupabase } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
